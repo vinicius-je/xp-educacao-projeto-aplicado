@@ -6,8 +6,9 @@ import modules.process_llm as pl
 
 
 def main():
-    img = pi.process_image('images/NF01.jpeg')
-    pi.save_image(img, 'images/NF01_processed.png')
+    img = pi.process_image('src/images/NF02.jpeg')
+
+    pi.save_image(img, 'src/images/NF_processed.png')
     text = po.process_ocr_to_string(img)
     print(text)
 

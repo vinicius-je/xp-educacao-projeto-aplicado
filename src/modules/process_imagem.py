@@ -5,7 +5,7 @@ GAUSSIAN_KERNEL = (5, 5)
 RESIZE_FACTOR = 2
 INTERPOLATION = cv2.INTER_CUBIC
 ADAPTIVE_BLOCK_SIZE = 31
-ADAPTIVE_C = 15
+ADAPTIVE_C = 10         
 
 
 def process_image(path: str) -> np.ndarray:

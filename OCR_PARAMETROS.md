@@ -20,14 +20,14 @@ Idioma do modelo treinado. Tesseract usa um modelo por língua.
 - Combinar: `'por+eng'`
 - Precisa do pacote instalado (arquivo `por.traineddata`)
 
-### `OCR_OEM = 3` — OCR Engine Mode
+### `OCR_OEM = 1` — OCR Engine Mode
 Qual motor reconhece a letra:
 - `0` legacy (motor velho, baseado em padrões)
-- `1` LSTM (rede neural, moderno, melhor)
+- `1` LSTM (rede neural, moderno, melhor) ← **usado**
 - `2` legacy + LSTM
-- `3` default — Tesseract escolhe ← **usado**
+- `3` default — Tesseract escolhe
 
-Deixar `3` salvo caso específico.
+Usamos `1` (LSTM puro): moderno e determinístico.
 
 ### `OCR_PSM = 6` — Page Segmentation Mode
 **Parâmetro que mais mudou o resultado.** Diz como o texto está disposto na página:
@@ -38,12 +38,17 @@ Deixar `3` salvo caso específico.
 
 Recibo = um bloco → `6` venceu.
 
+### `OCR_PRESERVE_SPACES = True`
+Adiciona `-c preserve_interword_spaces=1`. Mantém os espaços entre colunas (QTDE / VL UNIT / VL TOTAL) — o Tesseract normalmente colapsa espaço múltiplo. Preservar ajuda o LLM a separar os campos.
+
 ### `OCR_CONFIG`
-Junta OEM + PSM na string que o Tesseract espera: `--oem 3 --psm 6`. Passada em `pytesseract.image_to_string(..., config=OCR_CONFIG)`.
+Junta OEM + PSM (+ preserve spaces) na string que o Tesseract espera: `--oem 1 --psm 6 -c preserve_interword_spaces=1`. Passada em `pytesseract.image_to_string(..., config=OCR_CONFIG)`.
 
 ---
 
 ## Imagem — `modules/process_imagem.py`
+
+Pipeline: `imread → gray → GaussianBlur → Otsu → crop (maior contorno) → resize → adaptiveThreshold`.
 
 ### `GAUSSIAN_KERNEL = (5, 5)`
 Tamanho do desfoque antes de detectar o recibo. Borra para remover ruído e achar a borda do papel limpa.
@@ -68,8 +73,8 @@ Adaptive threshold decide preto/branco por **região local** — não a imagem t
 - Grande (`51`) = perde detalhe local
 - `31` bom para texto ampliado 2×
 
-### `ADAPTIVE_C = 15`
-Constante subtraída da média local. Ajuste fino:
+### `ADAPTIVE_C = 10`
+Constante subtraída da média local. Baixado de 15 → 10: o 15 comia o texto fino térmico.
 - Maior (`25`) = mais pixel vira branco → limpa o fundo, mas pode comer texto fino
 - Menor (`5`) = mantém mais preto → texto grosso, mas mais ruído de fundo
 
