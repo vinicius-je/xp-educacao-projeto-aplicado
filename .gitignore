@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual env
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Imagem processada gerada em runtime
+src/images/NF01_processed.png
+
+# Notas fiscais (dados sensíveis) — NF + número + .jpeg
+src/images/NF[0-9]*.jpeg
+NF[0-9]*.jpeg
