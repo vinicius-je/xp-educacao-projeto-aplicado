@@ -7,16 +7,30 @@ e `produtos`, com atributos próprios (valor, quantidade).
 ## Diagrama ER
 
 ```mermaid
-flowchart LR
-    NOTA_FISCAL["<b>NOTA_FISCAL</b><br>id<br>valor_total<br>desconto<br>data_compra"]
-    ITENS_PRODUTOS["<b>ITENS_PRODUTOS</b><br>id<br>valor_unitario<br>quantidade<br>valor_total"]
-    PRODUTOS["<b>PRODUTOS</b><br>id<br>nome"]
+classDiagram
+direction LR
 
-    NOTA_FISCAL -->|"1 : N contem"| ITENS_PRODUTOS
-    PRODUTOS -->|"1 : N referencia"| ITENS_PRODUTOS
+  class NotaFiscal {
+    +int id
+    +decimal ValorTotal
+    +decimal Desconto
+    +date DataCompra
+  }
 
-    classDef tabela fill:#1a1a1a,stroke:#ffffff,color:#ffffff;
-    class NOTA_FISCAL,ITENS_PRODUTOS,PRODUTOS tabela;
+  class ItensProdutos {
+    +int id
+    +decimal ValorUnitario
+    +decimal Quantidade
+    +decimal ValorTotal
+  }
+
+  class Produtos {
+    +int id
+    +string Nome
+  }
+
+  NotaFiscal "1" --> "*" ItensProdutos : contem
+  Produtos "1" --> "*" ItensProdutos : referencia
 ```
 
 ## Atributos
