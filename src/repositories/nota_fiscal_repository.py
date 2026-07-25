@@ -1,0 +1,53 @@
+from datetime import date
+from decimal import Decimal
+
+from sqlalchemy.orm import Session
+
+from db.models import ItemProduto, NotaFiscal
+from repositories.interfaces import ItemNotaCriado, ItemParaPersistir, NotaFiscalCriada
+
+
+class SqlAlchemyNotaFiscalRepository:
+    def __init__(self, session: Session):
+        self._session = session
+
+    def criar_nota_com_itens(
+        self,
+        data_compra: date,
+        desconto: Decimal,
+        valor_total: Decimal,
+        itens: list[ItemParaPersistir],
+    ) -> NotaFiscalCriada:
+        nota = NotaFiscal(data_compra=data_compra, desconto=desconto, valor_total=valor_total)
+        self._session.add(nota)
+        self._session.flush()
+
+        itens_criados = []
+        for item in itens:
+            registro = ItemProduto(
+                nota_fiscal_id=nota.id,
+                produto_id=item.produto_id,
+                valor_unitario=item.valor_unitario,
+                quantidade=item.quantidade,
+                valor_total=item.valor_total,
+            )
+            self._session.add(registro)
+            self._session.flush()
+            itens_criados.append(
+                ItemNotaCriado(
+                    id=registro.id,
+                    produto_id=item.produto_id,
+                    produto_nome=item.produto_nome,
+                    quantidade=item.quantidade,
+                    valor_unitario=item.valor_unitario,
+                    valor_total=item.valor_total,
+                )
+            )
+
+        return NotaFiscalCriada(
+            id=nota.id,
+            data_compra=nota.data_compra,
+            valor_total=nota.valor_total,
+            desconto=nota.desconto,
+            itens=itens_criados,
+        )

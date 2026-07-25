@@ -16,3 +16,26 @@ class NotaResponse(BaseModel):
     empresa: Optional[str] = None
     data: Optional[str] = None
     itens: List[ItemNota] = []
+
+
+class NotaConfirmarRequest(BaseModel):
+    empresa: Optional[str] = None
+    data: Optional[str] = None
+    itens: List[ItemNota] = []
+
+
+class ItemNotaConfirmado(BaseModel):
+    id: int
+    produto_id: int
+    produto: str
+    quantidade: float
+    preco_unitario: float
+    valor_total: float
+
+
+class NotaConfirmadaResponse(BaseModel):
+    id: int
+    data: str
+    valor_total: float
+    desconto: float
+    itens: List[ItemNotaConfirmado]
