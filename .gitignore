@@ -8,6 +8,10 @@ venv/
 .venv/
 env/
 
+# Variaveis de ambiente (credenciais)
+.env
+.env.example
+
 # IDE
 .vscode/
 .idea/
