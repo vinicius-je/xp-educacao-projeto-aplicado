@@ -7,36 +7,16 @@ e `produtos`, com atributos próprios (valor, quantidade).
 ## Diagrama ER
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {
-    'primaryColor': '#1a1a1a',
-    'primaryTextColor': '#ffffff',
-    'primaryBorderColor': '#ffffff',
-    'lineColor': '#ffffff',
-    'attributeBackgroundColorOdd': '#1a1a1a',
-    'attributeBackgroundColorEven': '#1a1a1a'
-}}}%%
-erDiagram
-    NOTA_FISCAL ||--o{ ITENS_PRODUTOS : contem
-    PRODUTOS    ||--o{ ITENS_PRODUTOS : referencia
+flowchart LR
+    NOTA_FISCAL["<b>NOTA_FISCAL</b><br>id<br>valor_total<br>desconto<br>data_compra"]
+    ITENS_PRODUTOS["<b>ITENS_PRODUTOS</b><br>id<br>valor_unitario<br>quantidade<br>valor_total"]
+    PRODUTOS["<b>PRODUTOS</b><br>id<br>nome"]
 
-    PRODUTOS {
-        int    id
-        string nome
-    }
+    NOTA_FISCAL -->|"1 : N contem"| ITENS_PRODUTOS
+    PRODUTOS -->|"1 : N referencia"| ITENS_PRODUTOS
 
-    NOTA_FISCAL {
-        int     id
-        decimal valor_total
-        decimal desconto
-        date    data_compra
-    }
-
-    ITENS_PRODUTOS {
-        int     id
-        decimal valor_unitario
-        decimal quantidade
-        decimal valor_total
-    }
+    classDef tabela fill:#1a1a1a,stroke:#ffffff,color:#ffffff;
+    class NOTA_FISCAL,ITENS_PRODUTOS,PRODUTOS tabela;
 ```
 
 ## Atributos
