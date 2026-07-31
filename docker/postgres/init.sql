@@ -1,6 +1,6 @@
 CREATE TABLE produtos (
     id SERIAL PRIMARY KEY,
-    nome VARCHAR(255) NOT NULL
+    nome VARCHAR(255) NOT NULL UNIQUE
 );
 
 CREATE TABLE nota_fiscal (
