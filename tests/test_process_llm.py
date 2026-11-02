@@ -11,7 +11,8 @@ from schemas import NotaExtraida, NotaLLM
 NOTA_JSON = (
     '{"empresa": "EMPRESA TESTE", "data": "28/03/2018", "itens": ['
     '{"produto": "MONSTER", "quantidade": 1.0, "unidade": "UN", '
-    '"preco_unitario": 8.0, "valor_total": 8.0, "desconto": 0.0}]}'
+    '"preco_unitario": 8.0, "valor_total": 8.0}], '
+    '"valor_total": 8.0, "desconto": 0.0}'
 )
 
 
@@ -44,6 +45,7 @@ def test_chama_ollama_com_schema_temperatura_zero_e_contexto(usar_client):
 
     assert isinstance(nota, NotaExtraida)
     assert nota.itens[0].produto == 'MONSTER'
+    assert (nota.valor_total, nota.desconto) == (8.0, 0.0)
     assert client.kwargs['model'] == config.LLM_MODEL
     assert client.kwargs['format'] == NotaLLM.model_json_schema()
     assert client.kwargs['options'] == {'temperature': 0, 'num_ctx': config.LLM_NUM_CTX}
@@ -71,6 +73,7 @@ def test_empresa_com_cabecalho_inteiro_fica_so_primeira_linha(usar_client):
         NOTA_JSON.replace('"quantidade": 1.0', '"quantidade": null'),
         NOTA_JSON.replace('"UN"', '"CX"'),
         NOTA_JSON.replace('"empresa": "EMPRESA TESTE", ', ''),
+        NOTA_JSON.replace(', "desconto": 0.0', ''),
         '',
     ],
 )

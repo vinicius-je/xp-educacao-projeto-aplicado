@@ -47,12 +47,12 @@ def test_sem_data_em_lugar_nenhum(ocr_texto, llm_retorna):
     assert process_nota(COMPRA_PNG).data is None
 
 
-def test_desconto_sempre_positivo(ocr_texto, llm_retorna):
+@pytest.mark.parametrize('desconto, esperado', [(-1.0, 1.0), (2.5, 2.5), (None, None)])
+def test_desconto_da_nota_sempre_positivo(ocr_texto, llm_retorna, desconto, esperado):
     ocr_texto('DESCONTO R$ -1,00')
-    llm_retorna(NotaExtraida(itens=[ItemNota(produto='A', desconto=-1.0), ItemNota(produto='B')]))
+    llm_retorna(NotaExtraida(itens=[ItemNota(produto='A')], desconto=desconto))
 
-    itens = process_nota(COMPRA_PNG).itens
-    assert [i.desconto for i in itens] == [1.0, None]
+    assert process_nota(COMPRA_PNG).desconto == esperado
 
 
 def test_texto_vazio(ocr_texto):

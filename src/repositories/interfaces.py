@@ -18,7 +18,6 @@ class ItemParaPersistir:
     unidade: Optional[str]
     valor_unitario: Decimal
     valor_total: Decimal
-    desconto: Decimal
 
 
 @dataclass
@@ -30,7 +29,6 @@ class ItemNotaCriado:
     unidade: Optional[str]
     valor_unitario: Decimal
     valor_total: Decimal
-    desconto: Decimal
 
 
 @dataclass

@@ -32,24 +32,43 @@ def test_preserva_quantidade_em_kg_com_3_casas(service):
     assert item.valor_total == Decimal('1.05')  # 0.176 * 5.98 = 1.05248
 
 
-def test_soma_descontos_e_grava_valor_liquido(service):
+ITENS = [
+    ItemNota(produto='A', quantidade=1, preco_unitario=10.8, valor_total=10.8),
+    ItemNota(produto='B', quantidade=2, preco_unitario=5, valor_total=10),
+    ItemNota(produto='C', quantidade=1, preco_unitario=3, valor_total=3),
+]  # soma: 23.80
+
+
+def test_sem_valor_total_calcula_soma_dos_itens_menos_desconto(service):
     nota = service.confirmar(
-        _nota(
-            [
-                ItemNota(produto='A', quantidade=1, preco_unitario=10.8, valor_total=10.8, desconto=1.1),
-                ItemNota(produto='B', quantidade=2, preco_unitario=5, valor_total=10, desconto=-0.5),
-                ItemNota(produto='C', quantidade=1, preco_unitario=3, valor_total=3),
-            ],
-            empresa='  Mercado Teste ',
-            imagem_id='0' * 32 + '.jpg',
-        )
+        _nota(ITENS, desconto=-1.6, empresa='  Mercado Teste ', imagem_id='0' * 32 + '.jpg')
     )
 
-    assert nota.desconto == Decimal('1.60')
-    assert nota.valor_total == Decimal('22.20')  # 23.80 - 1.60
-    assert [i.desconto for i in nota.itens] == [Decimal('1.1'), Decimal('0.5'), Decimal('0.00')]
+    assert nota.desconto == Decimal('1.6')
+    assert nota.valor_total == Decimal('22.20')
     assert nota.empresa == 'Mercado Teste'
     assert nota.imagem_id == '0' * 32 + '.jpg'
+
+
+def test_usa_valor_total_e_desconto_informados(service):
+    nota = service.confirmar(_nota(ITENS, valor_total=22.8, desconto=1.0))
+
+    assert nota.valor_total == Decimal('22.8')
+    assert nota.desconto == Decimal('1.0')
+
+
+def test_sem_desconto(service):
+    nota = service.confirmar(_nota(ITENS))
+
+    assert nota.desconto == Decimal('0.00')
+    assert nota.valor_total == Decimal('23.80')
+
+
+@pytest.mark.parametrize('kwargs', [{'desconto': 30}, {'valor_total': -1}])
+def test_totais_invalidos_nao_criam_produtos(service, produto_repo, kwargs):
+    with pytest.raises(ItemInvalidoError):
+        service.confirmar(_nota(ITENS, **kwargs))
+    assert produto_repo.produtos == {}
 
 
 def test_aceita_data_com_hora(service):
@@ -76,7 +95,6 @@ def test_data_invalida(service, data):
         ItemNota(produto='A', quantidade=0, preco_unitario=1),
         ItemNota(produto='A', quantidade=1, preco_unitario=-1),
         ItemNota(produto='A', quantidade=1, preco_unitario=1, valor_total=-1),
-        ItemNota(produto='A', quantidade=1, preco_unitario=1, valor_total=1, desconto=2),
     ],
 )
 def test_item_invalido(service, item):

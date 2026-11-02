@@ -40,7 +40,6 @@ class SqlAlchemyNotaFiscalRepository:
                 quantidade=item.quantidade,
                 unidade=item.unidade,
                 valor_total=item.valor_total,
-                desconto=item.desconto,
             )
             self._session.add(registro)
             self._session.flush()
@@ -53,7 +52,6 @@ class SqlAlchemyNotaFiscalRepository:
                     unidade=item.unidade,
                     valor_unitario=item.valor_unitario,
                     valor_total=item.valor_total,
-                    desconto=item.desconto,
                 )
             )
 

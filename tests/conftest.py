@@ -38,7 +38,6 @@ class FakeNotaFiscalRepository:
                     unidade=item.unidade,
                     valor_unitario=item.valor_unitario,
                     valor_total=item.valor_total,
-                    desconto=item.desconto,
                 )
                 for i, item in enumerate(itens, 1)
             ],

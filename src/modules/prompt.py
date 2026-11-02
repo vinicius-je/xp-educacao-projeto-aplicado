@@ -23,7 +23,7 @@ DATA
 
 ITENS
 Cada produto comprado vira um item com: produto, quantidade, unidade,
-preco_unitario, valor_total e desconto.
+preco_unitario e valor_total.
 
 - produto
   * Remova do início o número do item e o código do produto/código de barras.
@@ -42,11 +42,19 @@ preco_unitario, valor_total e desconto.
 - preco_unitario e valor_total
   * Copie os valores exatamente como aparecem, sem recalcular.
 
-- desconto
-  * Desconto de um item específico, como valor positivo.
-  * Pode aparecer na linha logo abaixo do item ou como coluna na mesma linha.
-  * Nunca crie um item separado para o desconto.
-  * Itens sem desconto têm desconto 0.
+- Linhas de desconto ("DESCONTO R$ -1,10", "DESC. ITEM -1,10") NUNCA viram
+  item e não alteram os valores dos itens.
+
+TOTAIS DA NOTA (ficam no rodapé, depois dos itens)
+- valor_total: valor final pago pela compra, já com os descontos.
+  Procure linhas como "Valor a Pagar", "Total a Pagar", "Líquido", "Valor Pago".
+  Se o cupom só tiver uma linha de total, use esse valor.
+- desconto: valor total de descontos da compra, como número positivo.
+  Procure linhas como "Desconto", "Descontos", "Desconto Total".
+  Se não houver desconto, use 0.
+- Não confunda com "Valor Total" / "Subtotal" quando houver desconto: esses
+  são o valor antes do desconto. Ex.: "Subtotal 150,40 / Desconto 10,40 /
+  Valor a Pagar 140,00" -> valor_total 140.0, desconto 10.4.
 </campos>
 
 <formatos_comuns>
@@ -66,9 +74,6 @@ Exemplos de como itens aparecem em layouts diferentes:
     -> produto "LEITE INTEGRAL 1L", quantidade 2, unidade "UN",
        preco_unitario 4.99, valor_total 9.98
 
-  Desconto na linha seguinte ("DESCONTO R$ -1,10", "DESC. ITEM -1,10", "1,10-")
-    -> desconto 1.10 no item imediatamente acima
-
 Quando o nome do produto estiver em uma linha e a quantidade/valores na
 linha seguinte, associe os números ao produto imediatamente acima.
 </formatos_comuns>
@@ -80,13 +85,13 @@ linha seguinte, associe os números ao produto imediatamente acima.
 </numeros>
 
 <ignorar>
-Não são itens; não os inclua na lista:
+Não são itens; não os inclua na lista de itens:
 - CNPJ, IE, endereço, telefone, operador, caixa.
-- Totais gerais: subtotal, total, descontos totais, acréscimos, líquido,
-  quantidade total de itens, valor a pagar, troco.
+- Totais e descontos (vão apenas em valor_total e desconto da nota):
+  subtotal, total, descontos, acréscimos, líquido, valor a pagar.
+- Quantidade total de itens, troco.
 - Pagamento: forma de pagamento, cartão, bandeira, autorização, NSU.
 - Dados fiscais: tributos, protocolo, chave de acesso, QR Code, mensagens.
-- Descontos ou acréscimos aplicados sobre o total da compra.
 </ignorar>
 """
 

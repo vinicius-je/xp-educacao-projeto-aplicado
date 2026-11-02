@@ -112,8 +112,9 @@ def test_confirmar_nota(client, session):
         'imagem_id': 'a' * 32 + '.png',
         'itens': [
             {'produto': 'banana', 'quantidade': 0.176, 'unidade': 'KG', 'preco_unitario': 5.98,
-             'valor_total': 1.05, 'desconto': 0.05},
+             'valor_total': 1.05},
         ],
+        'desconto': 0.05,
     }
 
     response = client.post('/notas/confirmar', json=payload)
@@ -126,6 +127,7 @@ def test_confirmar_nota(client, session):
     assert body['valor_total'] == 1.0
     assert body['itens'][0]['quantidade'] == 0.176
     assert body['itens'][0]['unidade'] == 'KG'
+    assert 'desconto' not in body['itens'][0]
     assert session.commits == 1
 
 

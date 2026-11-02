@@ -117,20 +117,20 @@ docker compose exec postgres psql -U app -d nota_fiscal -c "SELECT * FROM nota_f
 > Se você subiu com o override de GPU, repita `-f docker-compose.yml -f docker-compose.gpu.yml`
 > nos comandos `up`.
 
-### Banco criado com uma versão anterior
+### Recriar o banco
 
-O `init.sql` só roda quando o volume do Postgres é criado. Um banco que já existia precisa da
-migração (pode ser executada mais de uma vez):
-
-```powershell
-# PowerShell
-Get-Content docker/postgres/migrations/001_quantidade_desconto_empresa.sql | docker compose exec -T postgres psql -U app -d nota_fiscal
-```
+O esquema completo está em `docker/postgres/init.sql`, que só roda quando o volume do Postgres
+é criado. Depois de alterar esse arquivo (ou para começar com o banco vazio), apague **apenas** o
+volume do banco. O modelo do LLM e as imagens enviadas são mantidos:
 
 ```bash
-# bash
-docker compose exec -T postgres psql -U app -d nota_fiscal < docker/postgres/migrations/001_quantidade_desconto_empresa.sql
+docker compose down
+docker volume rm xp-educacao-projeto-aplicado_postgres_data
+docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
 ```
+
+O prefixo do volume é o nome da pasta do projeto; confira com `docker volume ls`.
+**Todos os dados do banco são apagados.**
 
 ---
 
@@ -147,11 +147,16 @@ nota extraída e o `imagem_id` da foto original guardada.
   "data": "28/03/2018",
   "itens": [
     {"produto": "MONSTER", "quantidade": 1.0, "unidade": "UN",
-     "preco_unitario": 8.0, "valor_total": 8.0, "desconto": 0.0}
+     "preco_unitario": 8.0, "valor_total": 8.0}
   ],
+  "valor_total": 43.0,
+  "desconto": 0.0,
   "imagem_id": "cef0bbd0ab1b45b8a038476df006ff2f.png"
 }
 ```
+
+`valor_total` e `desconto` são da nota (rodapé do cupom): `valor_total` é o valor pago, já
+com desconto ("Valor a Pagar", "Líquido"), e `desconto` é o desconto total da compra.
 
 | Status | Motivo                                                   |
 |--------|----------------------------------------------------------|
@@ -168,8 +173,10 @@ Recebe o JSON revisado pelo usuário (mesmo formato acima) e grava a nota. Respo
 IDs gerados, ou `422` se faltar data ou algum item tiver campo inválido.
 
 Regras de gravação:
-- `nota_fiscal.desconto` é a soma dos descontos dos itens.
-- `nota_fiscal.valor_total` é o valor líquido: soma dos itens menos os descontos.
+- `nota_fiscal.desconto` é o desconto total informado (sempre positivo; padrão 0).
+- `nota_fiscal.valor_total` é o valor pago informado. Se vier vazio, é calculado como soma dos
+  itens menos o desconto.
+- O desconto não pode ser maior que a soma dos itens.
 - A quantidade é gravada com 3 casas decimais (itens em KG).
 
 O modelo de dados está em [docs/diagram.md](docs/diagram.md).

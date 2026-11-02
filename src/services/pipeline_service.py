@@ -32,7 +32,6 @@ def process_nota(image_bytes: bytes) -> NotaExtraida:
     nota.data = formatar_data_br(data) if data else None
 
     # Modelo pode copiar o sinal da linha "DESCONTO R$ -1,00"
-    for item in nota.itens:
-        if item.desconto is not None:
-            item.desconto = abs(item.desconto)
+    if nota.desconto is not None:
+        nota.desconto = abs(nota.desconto)
     return nota

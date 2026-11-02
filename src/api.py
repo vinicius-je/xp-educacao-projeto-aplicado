@@ -115,7 +115,6 @@ def confirmar_nota(
                 unidade=item.unidade,
                 preco_unitario=float(item.valor_unitario),
                 valor_total=float(item.valor_total),
-                desconto=float(item.desconto),
             )
             for item in nota_criada.itens
         ],

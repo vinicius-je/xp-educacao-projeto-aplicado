@@ -23,7 +23,7 @@ class NotaFiscal(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     empresa: Mapped[Optional[str]] = mapped_column(String(255))
     valor_total: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
-    desconto: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=0)
+    desconto: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False, default=0)
     data_compra: Mapped[date] = mapped_column(Date, nullable=False)
     imagem_id: Mapped[Optional[str]] = mapped_column(String(64))
 
@@ -40,7 +40,6 @@ class ItemProduto(Base):
     quantidade: Mapped[Decimal] = mapped_column(Numeric(10, 3), nullable=False)
     unidade: Mapped[Optional[str]] = mapped_column(String(5))
     valor_total: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
-    desconto: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False, default=0)
 
     nota_fiscal: Mapped['NotaFiscal'] = relationship(back_populates='itens')
     produto: Mapped['Produto'] = relationship()

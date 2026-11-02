@@ -35,7 +35,8 @@ class NotaConfirmacaoService:
 
         data_compra = self._parse_data(nota.data)
 
-        itens_para_persistir = []
+        # Valida tudo antes de criar produtos no banco
+        itens_validados = []
         for item in nota.itens:
             nome_normalizado = self._normalizar_nome_produto(item.produto)
 
@@ -55,31 +56,38 @@ class NotaConfirmacaoService:
             if valor_total_item < 0:
                 raise ItemInvalidoError('Valor total negativo: ' + nome_normalizado)
 
-            # LLM pode devolver o desconto com sinal (ex.: -1.10)
-            desconto_item = abs(self._to_decimal(item.desconto) or Decimal('0.00'))
-            if desconto_item > valor_total_item:
-                raise ItemInvalidoError('Desconto maior que o valor do item: ' + nome_normalizado)
+            itens_validados.append(
+                (nome_normalizado, quantidade, self._normalizar_unidade(item.unidade),
+                 valor_unitario, valor_total_item)
+            )
 
-            produto = self._produto_repository.obter_ou_criar(nome_normalizado)
+        valor_bruto = sum((valor_total for *_, valor_total in itens_validados), Decimal('0.00'))
 
+        # Desconto é da nota inteira; LLM pode devolver com sinal (ex.: -1.10)
+        desconto = abs(self._to_decimal(nota.desconto) or Decimal('0.00'))
+        if desconto > valor_bruto:
+            raise ItemInvalidoError('Desconto maior que a soma dos itens.')
+
+        # valor_total da nota = valor pago; sem ele, soma dos itens - desconto
+        valor_total_nota = self._to_decimal(nota.valor_total)
+        if valor_total_nota is None:
+            valor_total_nota = (valor_bruto - desconto).quantize(CENTAVOS, rounding=ROUND_HALF_UP)
+        if valor_total_nota < 0:
+            raise ItemInvalidoError('Valor total da nota negativo.')
+
+        itens_para_persistir = []
+        for nome, quantidade, unidade, valor_unitario, valor_total_item in itens_validados:
+            produto = self._produto_repository.obter_ou_criar(nome)
             itens_para_persistir.append(
                 ItemParaPersistir(
                     produto_id=produto.id,
                     produto_nome=produto.nome,
                     quantidade=quantidade,
-                    unidade=self._normalizar_unidade(item.unidade),
+                    unidade=unidade,
                     valor_unitario=valor_unitario,
                     valor_total=valor_total_item,
-                    desconto=desconto_item,
                 )
             )
-
-        desconto = sum((item.desconto for item in itens_para_persistir), Decimal('0.00'))
-        valor_bruto = sum(
-            (item.valor_total for item in itens_para_persistir), Decimal('0.00')
-        )
-        # valor_total da nota = valor líquido pago
-        valor_total_nota = (valor_bruto - desconto).quantize(CENTAVOS, rounding=ROUND_HALF_UP)
 
         return self._nota_fiscal_repository.criar_nota_com_itens(
             empresa=self._normalizar_empresa(nota.empresa),
