@@ -2,10 +2,11 @@
 # Dados sensíveis
 # ---------------------------------------------------------------
 
-# Variáveis de ambiente (credenciais) — só o modelo é versionado
+# Variáveis de ambiente: nenhum arquivo .env (nem modelo) entra no repositório,
+# em qualquer pasta. As variáveis estão documentadas no README.
 .env
 .env.*
-!.env.example
+*.env
 
 # Notas fiscais reais: nada em src/images entra, exceto o cupom de exemplo
 # usado pelos testes e pelo README
