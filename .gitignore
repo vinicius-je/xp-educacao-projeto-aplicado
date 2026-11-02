@@ -1,28 +1,67 @@
+# ---------------------------------------------------------------
+# Dados sensíveis
+# ---------------------------------------------------------------
+
+# Variáveis de ambiente (credenciais) — só o modelo é versionado
+.env
+.env.*
+!.env.example
+
+# Notas fiscais reais: nada em src/images entra, exceto o cupom de exemplo
+# usado pelos testes e pelo README
+src/images/*
+!src/images/compra.png
+NF[0-9]*.*
+
+# Imagens enviadas à API e JSON de teste do README
+/storage/
+/nota.json
+
+# ---------------------------------------------------------------
 # Python
+# ---------------------------------------------------------------
 __pycache__/
 *.py[cod]
 *$py.class
+*.egg-info/
+build/
+dist/
 
-# Virtual env
-venv/
+# Ambientes virtuais
 .venv/
+venv/
 env/
 
-# Variaveis de ambiente (credenciais)
-.env
-.env.example
+# Testes e ferramentas
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# ---------------------------------------------------------------
+# Modelos e artefatos grandes (baixados em runtime/build)
+# ---------------------------------------------------------------
+*.onnx
+*.gguf
+
+# Logs
+*.log
+logs/
+
+# ---------------------------------------------------------------
+# Configurações locais
+# ---------------------------------------------------------------
+docker-compose.override.yml
+.claude/settings.local.json
 
 # IDE
 .vscode/
 .idea/
+*.swp
 
-# OS
+# Sistema operacional
 .DS_Store
 Thumbs.db
-
-# Imagem processada gerada em runtime
-src/images/NF01_processed.png
-
-# Notas fiscais (dados sensíveis) — NF + número + .jpeg
-src/images/NF[0-9]*.jpeg
-NF[0-9]*.jpeg
+desktop.ini
