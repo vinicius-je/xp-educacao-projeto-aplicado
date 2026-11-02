@@ -1,6 +1,8 @@
 from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
+import config
 from db.connection import get_db
 from repositories.nota_fiscal_repository import SqlAlchemyNotaFiscalRepository
 from repositories.produto_repository import SqlAlchemyProdutoRepository
@@ -15,7 +17,14 @@ from services.nota_confirmacao_service import (
     NotaConfirmacaoService,
     NotaSemItensError,
 )
-from services.pipeline_service import LLMOutputError, process_nota
+from services.pipeline_service import (
+    ImagemInvalidaError,
+    LLMIndisponivelError,
+    LLMOutputError,
+    TextoNaoReconhecidoError,
+    process_nota,
+)
+from storage.image_storage import ImageStoragePort, LocalImageStorage
 
 ALLOWED_TYPES = {
     'image/jpeg': '.jpg',
@@ -31,8 +40,15 @@ def get_nota_confirmacao_service(db: Session = Depends(get_db)) -> NotaConfirmac
     return NotaConfirmacaoService(produto_repo, nota_repo)
 
 
+def get_image_storage() -> ImageStoragePort:
+    return LocalImageStorage(config.STORAGE_DIR)
+
+
 @app.post('/notas', response_model=NotaResponse)
-async def extrair_nota(file: UploadFile = File(...)) -> dict:
+async def extrair_nota(
+    file: UploadFile = File(...),
+    storage: ImageStoragePort = Depends(get_image_storage),
+) -> NotaResponse:
     suffix = ALLOWED_TYPES.get(file.content_type)
     if suffix is None:
         raise HTTPException(
@@ -40,19 +56,31 @@ async def extrair_nota(file: UploadFile = File(...)) -> dict:
             detail=f'Tipo não suportado: {file.content_type}. Envie JPEG ou PNG.',
         )
 
-    image_bytes = await file.read()
+    # Lê no máximo limite + 1 byte: basta para saber se passou do limite
+    image_bytes = await file.read(config.MAX_UPLOAD_BYTES + 1)
     if not image_bytes:
         raise HTTPException(status_code=422, detail='Arquivo vazio.')
+    if len(image_bytes) > config.MAX_UPLOAD_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail=f'Arquivo maior que {config.MAX_UPLOAD_BYTES // (1024 * 1024)} MB.',
+        )
 
+    # OCR + LLM são bloqueantes: rodam fora do event loop
     try:
-        return process_nota(image_bytes, suffix)
-    except FileNotFoundError:
-        raise HTTPException(status_code=422, detail='Imagem inválida ou corrompida.')
+        nota = await run_in_threadpool(process_nota, image_bytes)
+    except (ImagemInvalidaError, TextoNaoReconhecidoError) as e:
+        raise HTTPException(status_code=422, detail=str(e))
     except LLMOutputError as e:
         raise HTTPException(
-            status_code=422,
+            status_code=502,
             detail={'erro': 'LLM não retornou JSON válido', 'raw': e.raw},
         )
+    except LLMIndisponivelError as e:
+        raise HTTPException(status_code=503, detail=str(e))
+
+    imagem_id = await run_in_threadpool(storage.salvar, image_bytes, suffix)
+    return NotaResponse(**nota.model_dump(), imagem_id=imagem_id)
 
 
 @app.post('/notas/confirmar', response_model=NotaConfirmadaResponse, status_code=201)
@@ -73,15 +101,18 @@ def confirmar_nota(
 
     return NotaConfirmadaResponse(
         id=nota_criada.id,
+        empresa=nota_criada.empresa,
         data=nota_criada.data_compra.isoformat(),
         valor_total=float(nota_criada.valor_total),
         desconto=float(nota_criada.desconto),
+        imagem_id=nota_criada.imagem_id,
         itens=[
             ItemNotaConfirmado(
                 id=item.id,
                 produto_id=item.produto_id,
                 produto=item.produto_nome,
                 quantidade=float(item.quantidade),
+                unidade=item.unidade,
                 preco_unitario=float(item.valor_unitario),
                 valor_total=float(item.valor_total),
             )

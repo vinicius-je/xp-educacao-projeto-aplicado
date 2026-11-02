@@ -1,33 +1,37 @@
-import json
-import os
-import tempfile
-
 import modules.process_imagem as pi
-import modules.process_orc as po
 import modules.process_llm as pl
+import modules.process_ocr as po
+from modules.process_imagem import ImagemInvalidaError
+from modules.process_llm import LLMIndisponivelError, LLMOutputError
+from schemas import NotaExtraida
+from utils.datas import extrair_data_texto, formatar_data_br, parse_data_br
+
+__all__ = [
+    'ImagemInvalidaError',
+    'LLMIndisponivelError',
+    'LLMOutputError',
+    'TextoNaoReconhecidoError',
+    'process_nota',
+]
 
 
-class LLMOutputError(Exception):
-    def __init__(self, raw: str):
-        self.raw = raw
-        super().__init__('LLM não retornou JSON válido')
+class TextoNaoReconhecidoError(Exception):
+    pass
 
 
-def process_nota(image_bytes: bytes, suffix: str) -> dict:
-    tmp_path = None
-    try:
-        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
-            tmp.write(image_bytes)
-            tmp_path = tmp.name
+def process_nota(image_bytes: bytes) -> NotaExtraida:
+    img = pi.decode_image(image_bytes)
+    img = pi.process_image(img)
 
-        img = pi.process_image(tmp_path)
-        text = po.process_ocr_to_string(img)
-        response = pl.process_llm_request(text)
-    finally:
-        if tmp_path and os.path.exists(tmp_path):
-            os.remove(tmp_path)
+    text = po.process_ocr_to_string(img)
+    if not text.strip():
+        raise TextoNaoReconhecidoError('Nenhum texto reconhecido na imagem.')
 
-    try:
-        return json.loads(response)
-    except json.JSONDecodeError:
-        raise LLMOutputError(response)
+    nota = pl.process_llm_request(text)
+    data = parse_data_br(nota.data) or extrair_data_texto(text)
+    nota.data = formatar_data_br(data) if data else None
+
+    # Modelo pode copiar o sinal da linha "DESCONTO R$ -1,00"
+    if nota.desconto is not None:
+        nota.desconto = abs(nota.desconto)
+    return nota
