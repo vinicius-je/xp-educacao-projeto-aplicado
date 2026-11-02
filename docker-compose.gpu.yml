@@ -1,0 +1,11 @@
+# Override para usar a GPU NVIDIA no Ollama (Docker Desktop + WSL2 + driver NVIDIA).
+# Uso: docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
