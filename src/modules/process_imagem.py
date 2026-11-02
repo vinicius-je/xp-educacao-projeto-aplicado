@@ -6,8 +6,10 @@ from PIL import Image
 
 import config
 
-MAX_SIDE = 2000             # RapidOCR já limita a 2000px; reduzir antes economiza memória
-CROP_MIN_AREA = 0.20        # recorte só vale se o recibo ocupar entre 20% e 95% da foto
+# RapidOCR já limita a 2000px; reduzir antes economiza memória
+MAX_SIDE = 2000            
+# recorte só vale se o recibo ocupar entre 20% e 95% da foto
+CROP_MIN_AREA = 0.20       
 CROP_MAX_AREA = 0.95
 
 
@@ -30,7 +32,7 @@ def decode_image(image_bytes: bytes) -> np.ndarray:
             f'Imagem muito grande ({width}x{height}). Limite: {config.MAX_IMAGE_PIXELS} pixels.'
         )
 
-    # IMREAD_COLOR aplica a rotação do EXIF (fotos de celular)
+    # IMREAD_COLOR já corrige a orientação via EXIF (foto em pé não vem deitada).
     image = cv2.imdecode(np.frombuffer(image_bytes, np.uint8), cv2.IMREAD_COLOR)
     if image is None:
         raise ImagemInvalidaError('Imagem inválida ou corrompida.')

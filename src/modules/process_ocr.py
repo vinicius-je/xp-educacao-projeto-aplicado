@@ -5,7 +5,7 @@ from typing import Sequence
 import numpy as np
 from rapidocr import RapidOCR
 
-# PP-OCRv6 small (padrão do rapidocr 3.10): melhor custo/benefício medido — ver OCR_PARAMETROS.md
+
 OCR_PARAMS = {'Global.log_level': 'error'}
 LINE_TOLERANCE = 0.5    # caixas na mesma linha se o centro vertical diferir < 50% da altura
 

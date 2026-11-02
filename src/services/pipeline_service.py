@@ -28,8 +28,6 @@ def process_nota(image_bytes: bytes) -> NotaExtraida:
         raise TextoNaoReconhecidoError('Nenhum texto reconhecido na imagem.')
 
     nota = pl.process_llm_request(text)
-
-    # Data padronizada em DD/MM/AAAA; se o LLM falhar, busca direto no texto do OCR
     data = parse_data_br(nota.data) or extrair_data_texto(text)
     nota.data = formatar_data_br(data) if data else None
 
