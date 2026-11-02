@@ -251,4 +251,3 @@ modelos do RapidOCR (~31 MB) na primeira execução.
 
 - [OCR_PARAMETROS.md](OCR_PARAMETROS.md): parâmetros de imagem e OCR, com benchmark
 - [docs/diagram.md](docs/diagram.md): modelo de dados
-- [main.md](main.md): escopo inicial do projeto
