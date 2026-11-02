@@ -9,6 +9,7 @@ env
 storage
 tests
 docs
+mobile
 docker
 # Imagens de notas fiscais (dados sensíveis) não entram na imagem
 src/images

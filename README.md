@@ -2,7 +2,7 @@
 
 Projeto aplicado (XP Educação). Recebe a foto de um cupom fiscal de supermercado, extrai os
 produtos e preços e devolve um JSON para o usuário revisar. Depois da confirmação, a compra é
-gravada no banco de dados.
+gravada no banco de dados. O app mobile em [`mobile/`](#app-mobile) é o cliente desse fluxo.
 
 ```
 foto (JPEG/PNG)
@@ -32,13 +32,35 @@ foto (JPEG/PNG)
 
 ### 1. Configurar variáveis de ambiente
 
-```powershell
-Copy-Item .env.example .env      # PowerShell
-# cp .env.example .env           # bash
+Crie um arquivo `.env` na raiz do projeto. **Nenhum `.env` é versionado** (o `.gitignore`
+bloqueia todos), então cada máquina tem o seu. Modelo:
+
+```bash
+# Postgres
+POSTGRES_DB=nota_fiscal
+POSTGRES_USER=app
+POSTGRES_PASSWORD=troque-esta-senha
+POSTGRES_HOST=127.0.0.1
+POSTGRES_PORT=5432
+
+# LLM (Ollama)
+OLLAMA_HOST=http://127.0.0.1:11434
+LLM_MODEL=qwen2.5:3b
+LLM_NUM_CTX=8192
+LLM_TIMEOUT=180
+
+# Rede da API no Docker: 127.0.0.1 = só esta máquina; 0.0.0.0 = rede local (app no celular)
+API_BIND_HOST=127.0.0.1
+
+# Upload e armazenamento
+MAX_UPLOAD_MB=10
+MAX_IMAGE_PIXELS=40000000
+STORAGE_DIR=storage/notas
 ```
 
-Edite o `.env` e troque pelo menos o `POSTGRES_PASSWORD`. A lista completa está em
-[Configuração](#configuração).
+Troque pelo menos o `POSTGRES_PASSWORD`. Use `127.0.0.1` (e não `localhost`) nos hosts: no
+Windows, `localhost` tenta IPv6 primeiro e perde ~2 s a cada conexão nova. Descrição de cada
+variável em [Configuração](#configuração).
 
 ### 2. Subir os serviços
 
@@ -202,6 +224,7 @@ definidos pelo `docker-compose.yml`.
 | `MAX_UPLOAD_MB`     | `10`                      | Tamanho máximo do arquivo enviado                |
 | `MAX_IMAGE_PIXELS`  | `40000000`                | Resolução máxima aceita (largura × altura)       |
 | `STORAGE_DIR`       | `storage/notas`           | Pasta das fotos originais                        |
+| `API_BIND_HOST`     | `127.0.0.1`               | Interface da porta da API no Docker (`0.0.0.0` = rede local) |
 
 ---
 
@@ -232,6 +255,76 @@ modelos do RapidOCR (~31 MB) na primeira execução.
 
 ---
 
+## App mobile
+
+App React Native + TypeScript (Expo SDK 58, Expo Router) em [`mobile/`](mobile/README.md):
+
+| Tela | O que faz |
+|------|-----------|
+| Nova nota | Tira foto ou escolhe da galeria, recorta o cupom e mostra a prévia |
+| Processando | Animação de leitura enquanto a API roda OCR + LLM; botão Cancelar |
+| Revisar nota | Edita estabelecimento, data, itens (adicionar/remover), desconto e valor pago; **Salvar** grava no banco |
+
+A foto é reduzida para no máximo 2000 px e convertida para JPEG no próprio celular antes do envio.
+
+### Pré-requisitos
+
+- Node.js 22.13+ (recomendado: a versão LTS atual)
+- Celular Android com o app **Expo Go** (Play Store), na mesma rede Wi-Fi do computador
+- Stack Docker no ar (seção [Executar com Docker](#executar-com-docker))
+
+### 1. Expor a API na rede local
+
+Por padrão a API só aceita conexões desta máquina. Para o celular alcançá-la, defina no `.env`
+da raiz:
+
+```bash
+API_BIND_HOST=0.0.0.0
+```
+
+e recrie a API: `docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d`.
+
+> A API não tem autenticação. Use `0.0.0.0` apenas em uma rede confiável e volte para
+> `127.0.0.1` quando terminar.
+
+No Windows, libere as portas da API (8000) e do Metro (8081) no firewall, em um PowerShell
+**como administrador**:
+
+```powershell
+New-NetFirewallRule -DisplayName "Notas Fiscais - API e Metro" -Direction Inbound -Protocol TCP -LocalPort 8000,8081 -Action Allow -Profile Private
+```
+
+Teste abrindo `http://<IP-do-PC>:8000/docs` no navegador do celular (o IP aparece em `ipconfig`).
+
+### 2. Configurar e iniciar o app
+
+Crie `mobile/.env` (não versionado) com o IP do PC na rede, que aparece em `ipconfig`.
+No celular, `127.0.0.1` aponta para o próprio aparelho.
+
+```bash
+EXPO_PUBLIC_API_URL=http://<IP-do-PC>:8000
+```
+
+```powershell
+cd mobile
+npm install
+npx expo start
+```
+
+Leia o QR code com o Expo Go. Se a rede bloquear a conexão, use `npx expo start --tunnel`.
+Depois de alterar o `.env` do app, reinicie o `npx expo start` e recarregue o app.
+
+### Comandos do app
+
+| Comando (em `mobile/`) | O que faz |
+|------------------------|-----------|
+| `npm test`             | Testes (Jest + Testing Library) |
+| `npm run typecheck`    | Verificação de tipos |
+| `npm run lint`         | Lint |
+| `npm run gen:api`      | Regenera `src/api/schema.ts` a partir do OpenAPI da API (com a API no ar) |
+
+---
+
 ## Problemas comuns
 
 - **`container name "/ollama" is already in use`**: existe um container com o mesmo nome,
@@ -242,6 +335,10 @@ modelos do RapidOCR (~31 MB) na primeira execução.
   Pare o serviço local ou mude a porta no `docker-compose.yml`.
 - **Primeira requisição mais lenta (~10 s)**: o modelo é carregado na GPU. O Ollama descarrega
   o modelo depois de 5 minutos sem uso.
+- **App mostra "Sem conexão com o servidor"**: confira `EXPO_PUBLIC_API_URL` em `mobile/.env`
+  (IP do PC, não `127.0.0.1`), `API_BIND_HOST=0.0.0.0` e a regra de firewall da porta 8000.
+- **Expo Go recusa o projeto por versão de SDK**: atualize o Expo Go pela Play Store; ele só
+  roda a SDK mais recente.
 - **Git Bash converte caminhos de container** (`/app/...` vira `C:/Program Files/Git/app/...`):
   prefixe o comando com `MSYS_NO_PATHCONV=1`.
 
@@ -251,3 +348,4 @@ modelos do RapidOCR (~31 MB) na primeira execução.
 
 - [OCR_PARAMETROS.md](OCR_PARAMETROS.md): parâmetros de imagem e OCR, com benchmark
 - [docs/diagram.md](docs/diagram.md): modelo de dados
+- [mobile/README.md](mobile/README.md): estrutura do app mobile
