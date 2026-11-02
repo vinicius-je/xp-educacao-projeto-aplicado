@@ -56,6 +56,13 @@ logs/
 docker-compose.override.yml
 .claude/settings.local.json
 
+# DBeaver: projeto local guarda credenciais em .dbeaver/credentials-config.json
+.dbeaver/
+.project
+
+# Jupyter (experimentos de OCR/LLM)
+.ipynb_checkpoints/
+
 # IDE
 .vscode/
 .idea/
