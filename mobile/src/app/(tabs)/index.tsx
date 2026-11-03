@@ -58,7 +58,7 @@ export default function UploadScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.tela} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.tela} edges={['top']}>
       <ScrollView contentContainerStyle={styles.conteudo}>
         <View style={styles.intro}>
           <Text style={styles.titulo} accessibilityRole="header">

@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
   },
   primaria: { backgroundColor: Cores.primaria },
   primariaPressionada: { backgroundColor: Cores.primariaPressionada },
-  secundaria: { borderWidth: 1, borderColor: Cores.borda, backgroundColor: Cores.superficie },
+  secundaria: { borderWidth: 1, borderColor: Cores.bordaCampo, backgroundColor: Cores.superficie },
   perigo: { borderWidth: 1, borderColor: Cores.fundoPerigo, backgroundColor: Cores.superficie },
   semFundo: { paddingHorizontal: Espaco.sm },
   contornoPressionado: { backgroundColor: Cores.fundo },

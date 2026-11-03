@@ -30,7 +30,8 @@ export default function Layout() {
           headerTitleStyle: { fontWeight: '600', color: Cores.texto },
           contentStyle: { backgroundColor: Cores.fundo },
         }}>
-        <Stack.Screen name="index" options={{ title: 'Nova nota', headerShown: false }} />
+        {/* Abas: Nova nota e Gastos. Processamento e revisão abrem por cima, sem a barra */}
+        <Stack.Screen name="(tabs)" options={{ title: 'Início', headerShown: false }} />
         {/* Sem voltar pelo header durante o processamento; o botão Cancelar cuida disso */}
         <Stack.Screen
           name="processando"
