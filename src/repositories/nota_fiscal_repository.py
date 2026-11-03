@@ -36,6 +36,7 @@ class SqlAlchemyNotaFiscalRepository:
             registro = ItemProduto(
                 nota_fiscal_id=nota.id,
                 produto_id=item.produto_id,
+                produto_nome_original=item.produto_nome_original,
                 valor_unitario=item.valor_unitario,
                 quantidade=item.quantidade,
                 unidade=item.unidade,
@@ -47,7 +48,8 @@ class SqlAlchemyNotaFiscalRepository:
                 ItemNotaCriado(
                     id=registro.id,
                     produto_id=item.produto_id,
-                    produto_nome=item.produto_nome,
+                    produto_nome_original=item.produto_nome_original,
+                    produto_nome_normalizado=item.produto_nome_normalizado,
                     quantidade=item.quantidade,
                     unidade=item.unidade,
                     valor_unitario=item.valor_unitario,

@@ -1,8 +1,10 @@
-from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 import config
+from api_dashboard import router as dashboard_router
 from db.connection import get_db
 from repositories.nota_fiscal_repository import SqlAlchemyNotaFiscalRepository
 from repositories.produto_repository import SqlAlchemyProdutoRepository
@@ -12,6 +14,7 @@ from schemas import (
     NotaConfirmarRequest,
     NotaResponse,
 )
+from services.dashboard_service import PeriodoInvalidoError, ProdutoNaoEncontradoError
 from services.nota_confirmacao_service import (
     ItemInvalidoError,
     NotaConfirmacaoService,
@@ -32,6 +35,17 @@ ALLOWED_TYPES = {
 }
 
 app = FastAPI(title='API Notas Fiscais')
+app.include_router(dashboard_router)
+
+
+@app.exception_handler(PeriodoInvalidoError)
+def periodo_invalido(request: Request, erro: PeriodoInvalidoError) -> JSONResponse:
+    return JSONResponse(status_code=422, content={'detail': str(erro)})
+
+
+@app.exception_handler(ProdutoNaoEncontradoError)
+def produto_nao_encontrado(request: Request, erro: ProdutoNaoEncontradoError) -> JSONResponse:
+    return JSONResponse(status_code=404, content={'detail': str(erro)})
 
 
 def get_nota_confirmacao_service(db: Session = Depends(get_db)) -> NotaConfirmacaoService:
@@ -110,7 +124,8 @@ def confirmar_nota(
             ItemNotaConfirmado(
                 id=item.id,
                 produto_id=item.produto_id,
-                produto=item.produto_nome,
+                produto=item.produto_nome_original,
+                produto_normalizado=item.produto_nome_normalizado,
                 quantidade=float(item.quantidade),
                 unidade=item.unidade,
                 preco_unitario=float(item.valor_unitario),

@@ -4,6 +4,166 @@
  */
 
 export interface paths {
+    "/dashboard/resumo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Resumo
+         * @description Totais do período, comparação com o período anterior e projeção do mês corrente.
+         */
+        get: operations["resumo_dashboard_resumo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dashboard/evolucao/mensal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Evolucao Mensal
+         * @description Gasto por mês, terminando no mês corrente. Meses sem compra vêm com zero.
+         */
+        get: operations["evolucao_mensal_dashboard_evolucao_mensal_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dashboard/evolucao/diaria": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Evolucao Diaria
+         * @description Gasto acumulado dia a dia no mês (padrão: corrente) e no mês anterior.
+         */
+        get: operations["evolucao_diaria_dashboard_evolucao_diaria_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dashboard/evolucao/dia-semana": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Evolucao Dia Semana
+         * @description Notas e gasto por dia da semana (os sete dias sempre aparecem).
+         */
+        get: operations["evolucao_dia_semana_dashboard_evolucao_dia_semana_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dashboard/economia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Economia
+         * @description Descontos por mês e percentual sobre o valor bruto (pago + desconto).
+         */
+        get: operations["economia_dashboard_economia_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dashboard/produtos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ranking Produtos
+         * @description Produtos em que mais se gastou (`gasto`) ou que mais aparecem nas notas (`frequencia`).
+         */
+        get: operations["ranking_produtos_dashboard_produtos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dashboard/produtos/variacao-preco": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Variacao Precos
+         * @description Primeiro x último preço unitário no período, por produto e unidade; maior alta primeiro.
+         */
+        get: operations["variacao_precos_dashboard_produtos_variacao_preco_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/produtos/{produto_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Detalhe Produto
+         * @description Histórico de preços, último preço por estabelecimento e consumo mensal do produto.
+         */
+        get: operations["detalhe_produto_produtos__produto_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/notas": {
         parameters: {
             query?: never;
@@ -47,6 +207,81 @@ export interface components {
             /** File */
             file: string;
         };
+        /** ConsumoMensalResponse */
+        ConsumoMensalResponse: {
+            /**
+             * Mes
+             * Format: date
+             */
+            mes: string;
+            /** Unidade */
+            unidade?: string | null;
+            /** Quantidade */
+            quantidade: number;
+            /** Total */
+            total: number;
+        };
+        /** DetalheProdutoResponse */
+        DetalheProdutoResponse: {
+            /** Produto Id */
+            produto_id: number;
+            /** Nome */
+            nome: string;
+            /** Nome Normalizado */
+            nome_normalizado: string;
+            /** Historico Precos */
+            historico_precos: components["schemas"]["PrecoPagoResponse"][];
+            /** Precos Por Estabelecimento */
+            precos_por_estabelecimento: components["schemas"]["PrecoPorEstabelecimentoResponse"][];
+            /** Consumo Mensal */
+            consumo_mensal: components["schemas"]["ConsumoMensalResponse"][];
+        };
+        /** DiaAcumuladoResponse */
+        DiaAcumuladoResponse: {
+            /** Dia */
+            dia: number;
+            /** Total */
+            total: number;
+            /** Acumulado */
+            acumulado: number;
+        };
+        /** DiaSemanaResponse */
+        DiaSemanaResponse: {
+            /** Dia Semana */
+            dia_semana: number;
+            /** Nome */
+            nome: string;
+            /** Qtd Notas */
+            qtd_notas: number;
+            /** Total */
+            total: number;
+        };
+        /** EconomiaResponse */
+        EconomiaResponse: {
+            /**
+             * Inicio
+             * Format: date
+             */
+            inicio: string;
+            /**
+             * Fim
+             * Format: date
+             */
+            fim: string;
+            /** Total Descontos */
+            total_descontos: number;
+            /** Total Bruto */
+            total_bruto: number;
+            /** Pct Desconto */
+            pct_desconto?: number | null;
+            /** Meses */
+            meses: components["schemas"]["MesEconomiaResponse"][];
+        };
+        /** EvolucaoDiariaResponse */
+        EvolucaoDiariaResponse: {
+            atual: components["schemas"]["SerieDiariaResponse"];
+            anterior: components["schemas"]["SerieDiariaResponse"];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -73,6 +308,8 @@ export interface components {
             produto_id: number;
             /** Produto */
             produto: string;
+            /** Produto Normalizado */
+            produto_normalizado: string;
             /** Quantidade */
             quantidade: number;
             /** Unidade */
@@ -81,6 +318,28 @@ export interface components {
             preco_unitario: number;
             /** Valor Total */
             valor_total: number;
+        };
+        /** MesEconomiaResponse */
+        MesEconomiaResponse: {
+            /** Mes */
+            mes: string;
+            /** Descontos */
+            descontos: number;
+            /** Valor Pago */
+            valor_pago: number;
+            /** Valor Bruto */
+            valor_bruto: number;
+            /** Pct Desconto */
+            pct_desconto?: number | null;
+        };
+        /** MesGastoResponse */
+        MesGastoResponse: {
+            /** Mes */
+            mes: string;
+            /** Total */
+            total: number;
+            /** Qtd Notas */
+            qtd_notas: number;
         };
         /** NotaConfirmadaResponse */
         NotaConfirmadaResponse: {
@@ -135,6 +394,104 @@ export interface components {
             /** Imagem Id */
             imagem_id?: string | null;
         };
+        /** PeriodoComparado */
+        PeriodoComparado: {
+            /**
+             * Inicio
+             * Format: date
+             */
+            inicio: string;
+            /**
+             * Fim
+             * Format: date
+             */
+            fim: string;
+            /** Qtd Notas */
+            qtd_notas: number;
+            /** Total Gasto */
+            total_gasto: number;
+        };
+        /** PrecoPagoResponse */
+        PrecoPagoResponse: {
+            /**
+             * Data Compra
+             * Format: date
+             */
+            data_compra: string;
+            /** Estabelecimento */
+            estabelecimento?: string | null;
+            /** Valor Unitario */
+            valor_unitario: number;
+            /** Unidade */
+            unidade?: string | null;
+            /** Quantidade */
+            quantidade: number;
+        };
+        /** PrecoPorEstabelecimentoResponse */
+        PrecoPorEstabelecimentoResponse: {
+            /** Estabelecimento */
+            estabelecimento: string;
+            /** Unidade */
+            unidade?: string | null;
+            /** Valor Unitario */
+            valor_unitario: number;
+            /**
+             * Data Compra
+             * Format: date
+             */
+            data_compra: string;
+        };
+        /** ProdutoRankingResponse */
+        ProdutoRankingResponse: {
+            /** Produto Id */
+            produto_id: number;
+            /** Nome */
+            nome: string;
+            /** Total Gasto */
+            total_gasto: number;
+            /** Compras */
+            compras: number;
+            /**
+             * Ultima Compra
+             * Format: date
+             */
+            ultima_compra: string;
+        };
+        /** ResumoResponse */
+        ResumoResponse: {
+            /**
+             * Inicio
+             * Format: date
+             */
+            inicio: string;
+            /**
+             * Fim
+             * Format: date
+             */
+            fim: string;
+            /** Qtd Notas */
+            qtd_notas: number;
+            /** Total Gasto */
+            total_gasto: number;
+            /** Ticket Medio */
+            ticket_medio: number;
+            /** Total Descontos */
+            total_descontos: number;
+            periodo_anterior: components["schemas"]["PeriodoComparado"];
+            /** Variacao Total Pct */
+            variacao_total_pct?: number | null;
+            /** Projecao Mes */
+            projecao_mes?: number | null;
+        };
+        /** SerieDiariaResponse */
+        SerieDiariaResponse: {
+            /** Mes */
+            mes: string;
+            /** Total */
+            total: number;
+            /** Dias */
+            dias: components["schemas"]["DiaAcumuladoResponse"][];
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -148,6 +505,31 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /** VariacaoPrecoResponse */
+        VariacaoPrecoResponse: {
+            /** Produto Id */
+            produto_id: number;
+            /** Nome */
+            nome: string;
+            /** Unidade */
+            unidade?: string | null;
+            /** Preco Inicial */
+            preco_inicial: number;
+            /**
+             * Data Inicial
+             * Format: date
+             */
+            data_inicial: string;
+            /** Preco Atual */
+            preco_atual: number;
+            /**
+             * Data Atual
+             * Format: date
+             */
+            data_atual: string;
+            /** Variacao Pct */
+            variacao_pct?: number | null;
+        };
     };
     responses: never;
     parameters: never;
@@ -157,6 +539,273 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    resumo_dashboard_resumo_get: {
+        parameters: {
+            query?: {
+                /** @description Data inicial (AAAA-MM-DD), inclusive. Padrão: dia 1 do mês de `fim`. */
+                inicio?: string | null;
+                /** @description Data final (AAAA-MM-DD), inclusive. Padrão: hoje. */
+                fim?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumoResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    evolucao_mensal_dashboard_evolucao_mensal_get: {
+        parameters: {
+            query?: {
+                meses?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MesGastoResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    evolucao_diaria_dashboard_evolucao_diaria_get: {
+        parameters: {
+            query?: {
+                /** @description AAAA-MM */
+                mes?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvolucaoDiariaResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    evolucao_dia_semana_dashboard_evolucao_dia_semana_get: {
+        parameters: {
+            query?: {
+                /** @description Data inicial (AAAA-MM-DD), inclusive. Padrão: dia 1 do mês de `fim`. */
+                inicio?: string | null;
+                /** @description Data final (AAAA-MM-DD), inclusive. Padrão: hoje. */
+                fim?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiaSemanaResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    economia_dashboard_economia_get: {
+        parameters: {
+            query?: {
+                /** @description Data inicial (AAAA-MM-DD), inclusive. Padrão: dia 1 do mês de `fim`. */
+                inicio?: string | null;
+                /** @description Data final (AAAA-MM-DD), inclusive. Padrão: hoje. */
+                fim?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EconomiaResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ranking_produtos_dashboard_produtos_get: {
+        parameters: {
+            query?: {
+                /** @description Data inicial (AAAA-MM-DD), inclusive. Padrão: dia 1 do mês de `fim`. */
+                inicio?: string | null;
+                /** @description Data final (AAAA-MM-DD), inclusive. Padrão: hoje. */
+                fim?: string | null;
+                ordem?: "gasto" | "frequencia";
+                limite?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProdutoRankingResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    variacao_precos_dashboard_produtos_variacao_preco_get: {
+        parameters: {
+            query?: {
+                /** @description Data inicial (AAAA-MM-DD), inclusive. Padrão: dia 1 do mês de `fim`. */
+                inicio?: string | null;
+                /** @description Data final (AAAA-MM-DD), inclusive. Padrão: hoje. */
+                fim?: string | null;
+                limite?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VariacaoPrecoResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    detalhe_produto_produtos__produto_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                produto_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetalheProdutoResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     extrair_nota_notas_post: {
         parameters: {
             query?: never;
