@@ -1,8 +1,15 @@
 import type { NotaResponse } from '@/api/notas';
 import {
+  contarErros,
   dataValida,
+  divergenciaDoItem,
   divergenciaDoTotal,
   ITEM_VAZIO,
+  type ItemFormulario,
+  itemPrecisaConferir,
+  origemDoCampo,
+  situacaoDoItem,
+  valorDoItem,
   mascaraData,
   type NotaFormulario,
   notaSchema,
@@ -26,13 +33,15 @@ const NOTA: NotaResponse = {
 describe('paraFormulario / paraPayload', () => {
   it('converte números para texto brasileiro', () => {
     const form = paraFormulario(NOTA);
-    expect(form.itens[1]).toEqual({
+    const esperado = {
       produto: 'BANANA PRATA',
       quantidade: '0,176',
       unidade: 'KG',
       preco_unitario: '5,98',
       valor_total: '1,05',
-    });
+    };
+    // Guarda também o valor lido da foto, para a revisão mostrar o que foi editado
+    expect(form.itens[1]).toEqual({ ...esperado, extraido: esperado });
     expect(form.valor_total).toBe('8,55');
     expect(form.desconto).toBe('0,50');
   });
@@ -119,5 +128,75 @@ describe('utilitários do formulário', () => {
     expect(divergenciaDoTotal(itens, '8,55', '0,50')).toBeNull();
     expect(divergenciaDoTotal(itens, '9,00', '0,50')).toBe(0.45);
     expect(divergenciaDoTotal(itens, '', '0,50')).toBeNull();
+  });
+});
+
+describe('origem dos dados na revisão', () => {
+  const extraido = { produto: 'ARROZ', quantidade: '2', unidade: 'UN', preco_unitario: '', valor_total: '10,00' };
+  const item = (mudancas: Partial<ItemFormulario> = {}): ItemFormulario => ({
+    ...extraido,
+    extraido,
+    ...mudancas,
+  });
+
+  it('origemDoCampo distingue extraído, editado e ausente', () => {
+    expect(origemDoCampo('ARROZ', 'ARROZ')).toBe('extraido');
+    expect(origemDoCampo('ARROZ ', 'ARROZ')).toBe('extraido');
+    expect(origemDoCampo('FEIJAO', 'ARROZ')).toBe('editado');
+    expect(origemDoCampo('', '', true)).toBe('ausente');
+    expect(origemDoCampo('', '')).toBe('extraido');
+    expect(origemDoCampo('5', '', true)).toBe('editado');
+    // Sem valor de origem (item novo) não há o que comparar
+    expect(origemDoCampo('x', undefined, true)).toBe('extraido');
+  });
+
+  it('situacaoDoItem segue a ordem de urgência', () => {
+    expect(situacaoDoItem(item(), true)).toBe('erro');
+    expect(situacaoDoItem(item(), false)).toBe('ausente');
+    expect(situacaoDoItem(item({ preco_unitario: '4,00' }), false)).toBe('divergente');
+    expect(situacaoDoItem({ ...ITEM_VAZIO, produto: 'X', preco_unitario: '1' }, false)).toBe('novo');
+    const completo = { ...extraido, preco_unitario: '5,00' };
+    expect(situacaoDoItem({ ...completo, extraido: completo }, false)).toBe('ok');
+    expect(situacaoDoItem({ ...completo, produto: 'ARROZ 5KG', extraido: completo }, false)).toBe('editado');
+  });
+
+  it('itemPrecisaConferir só para ausentes e divergentes', () => {
+    expect(itemPrecisaConferir(item())).toBe(true);
+    expect(itemPrecisaConferir(item({ preco_unitario: '4,00' }))).toBe(true);
+    expect(itemPrecisaConferir(item({ preco_unitario: '5,00' }))).toBe(false);
+  });
+});
+
+describe('divergenciaDoItem / valorDoItem', () => {
+  const item = (quantidade: string, preco_unitario: string, valor_total: string): ItemFormulario => ({
+    ...ITEM_VAZIO,
+    produto: 'X',
+    quantidade,
+    preco_unitario,
+    valor_total,
+  });
+
+  it('acusa total diferente de quantidade x preço', () => {
+    expect(divergenciaDoItem(item('2', '8', '8'))).toBe(-8);
+    expect(divergenciaDoItem(item('0,176', '5,98', '1,05'))).toBeNull();
+    expect(divergenciaDoItem(item('2', '', '8'))).toBeNull();
+  });
+
+  it('usa o total informado ou calcula quantidade x preço', () => {
+    expect(valorDoItem(item('2', '3', '5'))).toBe(5);
+    expect(valorDoItem(item('0,5', '12', ''))).toBe(6);
+    expect(valorDoItem(item('', '12', ''))).toBeNull();
+  });
+});
+
+describe('contarErros', () => {
+  it('conta mensagens aninhadas, inclusive em listas', () => {
+    expect(contarErros(undefined)).toBe(0);
+    expect(
+      contarErros({
+        data: { type: 'custom', message: 'Data inválida' },
+        itens: [undefined, { produto: { message: 'Informe o produto', ref: { message: 'ignorado' } } }],
+      }),
+    ).toBe(2);
   });
 });

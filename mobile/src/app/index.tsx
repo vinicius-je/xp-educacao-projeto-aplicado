@@ -1,3 +1,4 @@
+import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
@@ -57,8 +58,15 @@ export default function UploadScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.tela} edges={['bottom']}>
+    <SafeAreaView style={styles.tela} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.conteudo}>
+        <View style={styles.intro}>
+          <Text style={styles.titulo} accessibilityRole="header">
+            Nova nota
+          </Text>
+          <Text style={styles.subtitulo}>Envie a foto do cupom fiscal para extrair os dados da compra.</Text>
+        </View>
+
         {imagem ? (
           <Image
             source={{ uri: imagem.uri }}
@@ -68,7 +76,8 @@ export default function UploadScreen() {
           />
         ) : (
           <View style={styles.vazio}>
-            <Text style={styles.titulo}>Envie a foto do cupom fiscal</Text>
+            <Feather name="file-text" size={32} color={Cores.textoSecundario} />
+            <Text style={styles.tituloVazio}>Nenhuma foto selecionada</Text>
             <Text style={styles.dica}>
               Fotografe o cupom inteiro, bem iluminado e sem dobras. Depois recorte só a nota.
             </Text>
@@ -87,13 +96,13 @@ export default function UploadScreen() {
       <View style={styles.acoes}>
         {imagem ? (
           <>
-            <Botao titulo="Processar nota" onPress={() => router.push('/processando')} desabilitado={preparando} />
-            <Botao titulo="Trocar foto" variante="secundaria" onPress={limpar} desabilitado={preparando} />
+            <Botao titulo="Processar nota" icone="arrow-right" onPress={() => router.push('/processando')} desabilitado={preparando} />
+            <Botao titulo="Trocar foto" icone="refresh-cw" variante="secundaria" onPress={limpar} desabilitado={preparando} />
           </>
         ) : (
           <>
-            <Botao titulo="Tirar foto" onPress={() => escolher('camera')} carregando={preparando} />
-            <Botao titulo="Escolher da galeria" variante="secundaria" onPress={() => escolher('galeria')} desabilitado={preparando} />
+            <Botao titulo="Tirar foto" icone="camera" onPress={() => escolher('camera')} carregando={preparando} />
+            <Botao titulo="Escolher da galeria" icone="image" variante="secundaria" onPress={() => escolher('galeria')} desabilitado={preparando} />
           </>
         )}
       </View>
@@ -103,7 +112,10 @@ export default function UploadScreen() {
 
 const styles = StyleSheet.create({
   tela: { flex: 1, backgroundColor: Cores.fundo },
-  conteudo: { flexGrow: 1, padding: Espaco.md, gap: Espaco.md },
+  conteudo: { flexGrow: 1, paddingHorizontal: Espaco.tela, paddingVertical: Espaco.lg, gap: Espaco.lg },
+  intro: { gap: Espaco.sm },
+  titulo: { fontSize: Fonte.tituloTela, fontWeight: '700', color: Cores.texto },
+  subtitulo: { fontSize: Fonte.normal, lineHeight: 22, color: Cores.textoSecundario },
   vazio: {
     flex: 1,
     minHeight: 280,
@@ -116,9 +128,9 @@ const styles = StyleSheet.create({
     borderRadius: Raio.lg,
     padding: Espaco.lg,
   },
-  titulo: { fontSize: Fonte.media, fontWeight: '600', color: Cores.texto, textAlign: 'center' },
+  tituloVazio: { fontSize: Fonte.media, fontWeight: '600', color: Cores.texto, textAlign: 'center' },
   dica: { fontSize: Fonte.normal, color: Cores.textoSecundario, textAlign: 'center', lineHeight: 22 },
   previa: { width: '100%', aspectRatio: 3 / 4, borderRadius: Raio.lg, backgroundColor: Cores.borda },
   permissao: { gap: Espaco.sm },
-  acoes: { padding: Espaco.md, gap: Espaco.sm, backgroundColor: Cores.superficie, borderTopWidth: 1, borderTopColor: Cores.borda },
+  acoes: { paddingHorizontal: Espaco.tela, paddingVertical: Espaco.md, gap: Espaco.sm + Espaco.xs, backgroundColor: Cores.superficie, borderTopWidth: 1, borderTopColor: Cores.borda },
 });

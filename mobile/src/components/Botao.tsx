@@ -1,49 +1,64 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, type ViewStyle } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import type { ComponentProps } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 
 import { ALTURA_TOQUE, Cores, Espaco, Fonte, Raio } from '@/constants/theme';
 
-type Variante = 'primaria' | 'secundaria' | 'perigo';
+type Variante = 'primaria' | 'secundaria' | 'perigo' | 'texto';
 
 type Props = {
   titulo: string;
   onPress: () => void;
   variante?: Variante;
+  icone?: ComponentProps<typeof Feather>['name'];
+  /** Rótulo para leitor de tela quando o título sozinho não basta ("Remover item 2"). */
+  rotuloAcessivel?: string;
   carregando?: boolean;
   desabilitado?: boolean;
   estilo?: ViewStyle;
+};
+
+const COR_TEXTO: Record<Variante, string> = {
+  primaria: Cores.textoPrimaria,
+  secundaria: Cores.primaria,
+  perigo: Cores.perigo,
+  texto: Cores.primaria,
 };
 
 export function Botao({
   titulo,
   onPress,
   variante = 'primaria',
+  icone,
+  rotuloAcessivel,
   carregando = false,
   desabilitado = false,
   estilo,
 }: Props) {
   const inativo = desabilitado || carregando;
-  const corTexto = variante === 'primaria' ? Cores.textoPrimaria : variante === 'perigo' ? Cores.perigo : Cores.primaria;
+  const cor = COR_TEXTO[variante];
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={titulo}
+      accessibilityLabel={rotuloAcessivel ?? titulo}
       accessibilityState={{ disabled: inativo, busy: carregando }}
       disabled={inativo}
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
-        variante === 'primaria' ? styles.primaria : styles.contorno,
-        variante === 'perigo' && styles.perigo,
-        pressed && variante === 'primaria' && styles.primariaPressionada,
-        pressed && variante !== 'primaria' && styles.contornoPressionado,
+        ESTILO_VARIANTE[variante],
+        pressed && (variante === 'primaria' ? styles.primariaPressionada : styles.contornoPressionado),
         inativo && styles.inativo,
         estilo,
       ]}>
       {carregando ? (
-        <ActivityIndicator color={corTexto} />
+        <ActivityIndicator color={cor} />
       ) : (
-        <Text style={[styles.texto, { color: corTexto }]}>{titulo}</Text>
+        <View style={styles.conteudo}>
+          {icone ? <Feather name={icone} size={18} color={cor} /> : null}
+          <Text style={[styles.rotulo, { color: cor }]}>{titulo}</Text>
+        </View>
       )}
     </Pressable>
   );
@@ -59,9 +74,18 @@ const styles = StyleSheet.create({
   },
   primaria: { backgroundColor: Cores.primaria },
   primariaPressionada: { backgroundColor: Cores.primariaPressionada },
-  contorno: { borderWidth: 1, borderColor: Cores.borda, backgroundColor: Cores.superficie },
+  secundaria: { borderWidth: 1, borderColor: Cores.borda, backgroundColor: Cores.superficie },
+  perigo: { borderWidth: 1, borderColor: Cores.fundoPerigo, backgroundColor: Cores.superficie },
+  semFundo: { paddingHorizontal: Espaco.sm },
   contornoPressionado: { backgroundColor: Cores.fundo },
-  perigo: { borderColor: Cores.fundoPerigo },
   inativo: { opacity: 0.5 },
-  texto: { fontSize: Fonte.normal, fontWeight: '600' },
+  conteudo: { flexDirection: 'row', alignItems: 'center', gap: Espaco.sm },
+  rotulo: { fontSize: Fonte.normal, fontWeight: '600' },
 });
+
+const ESTILO_VARIANTE: Record<Variante, ViewStyle> = {
+  primaria: styles.primaria,
+  secundaria: styles.secundaria,
+  perigo: styles.perigo,
+  texto: styles.semFundo,
+};
