@@ -28,7 +28,8 @@ def test_preserva_quantidade_em_kg_com_3_casas(service):
     item = nota.itens[0]
     assert item.quantidade == Decimal('0.176')
     assert item.unidade == 'KG'
-    assert item.produto_nome == 'BANANA'
+    assert item.produto_nome_original == 'banana'
+    assert item.produto_nome_normalizado == 'banana'
     assert item.valor_total == Decimal('1.05')  # 0.176 * 5.98 = 1.05248
 
 
@@ -105,4 +106,31 @@ def test_item_invalido(service, item):
 def test_item_invalido_nao_cria_produto(service, produto_repo):
     with pytest.raises(ItemInvalidoError):
         service.confirmar(_nota([ItemNota(produto='A', quantidade=0, preco_unitario=1)]))
+    assert produto_repo.produtos == {}
+
+
+def _item(produto):
+    return ItemNota(produto=produto, quantidade=1, preco_unitario=1)
+
+
+def test_nomes_que_normalizam_igual_viram_o_mesmo_produto(service, produto_repo):
+    nota = service.confirmar(_nota([_item('BISC CHOC'), _item('  Biscoito  Chocolate ')]))
+
+    assert list(produto_repo.produtos) == ['biscoito chocolate']
+    # O primeiro nome visto fica como nome de exibição do produto
+    assert produto_repo.produtos['biscoito chocolate'].nome == 'BISC CHOC'
+    assert nota.itens[0].produto_id == nota.itens[1].produto_id
+    # Cada item guarda o nome como veio na nota
+    assert [i.produto_nome_original for i in nota.itens] == ['BISC CHOC', 'Biscoito  Chocolate']
+
+
+def test_palavras_que_diferenciam_produtos_geram_produtos_diferentes(service, produto_repo):
+    service.confirmar(_nota([_item('LEITE INTEGRAL'), _item('LEITE DESNAT'), _item('REFRIG ZERO')]))
+
+    assert sorted(produto_repo.produtos) == ['leite desnatado', 'leite integral', 'refrigerante zero']
+
+
+def test_nome_so_com_pontuacao_e_invalido(service, produto_repo):
+    with pytest.raises(ItemInvalidoError, match='sem letras ou números'):
+        service.confirmar(_nota([_item('---')]))
     assert produto_repo.produtos == {}

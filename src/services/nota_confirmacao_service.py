@@ -8,8 +8,10 @@ from repositories.interfaces import (
     ProdutoRepositoryPort,
 )
 from utils.datas import parse_data_br
+from utils.texto import normalizar_nome_produto
 
 CENTAVOS = Decimal('0.01')
+TAMANHO_NOME = 255  # VARCHAR(255) no banco
 
 
 class ItemInvalidoError(Exception):
@@ -38,15 +40,15 @@ class NotaConfirmacaoService:
         # Valida tudo antes de criar produtos no banco
         itens_validados = []
         for item in nota.itens:
-            nome_normalizado = self._normalizar_nome_produto(item.produto)
+            nome_original, nome_normalizado = self._nomes_do_produto(item.produto)
 
             quantidade = self._to_decimal_obrigatorio(item.quantidade, 'quantidade')
             if quantidade <= 0:
-                raise ItemInvalidoError('Quantidade deve ser maior que zero: ' + nome_normalizado)
+                raise ItemInvalidoError('Quantidade deve ser maior que zero: ' + nome_original)
 
             valor_unitario = self._to_decimal_obrigatorio(item.preco_unitario, 'preco_unitario')
             if valor_unitario < 0:
-                raise ItemInvalidoError('Preço unitário negativo: ' + nome_normalizado)
+                raise ItemInvalidoError('Preço unitário negativo: ' + nome_original)
 
             valor_total_item = self._to_decimal(item.valor_total)
             if valor_total_item is None:
@@ -54,11 +56,11 @@ class NotaConfirmacaoService:
                     CENTAVOS, rounding=ROUND_HALF_UP
                 )
             if valor_total_item < 0:
-                raise ItemInvalidoError('Valor total negativo: ' + nome_normalizado)
+                raise ItemInvalidoError('Valor total negativo: ' + nome_original)
 
             itens_validados.append(
-                (nome_normalizado, quantidade, self._normalizar_unidade(item.unidade),
-                 valor_unitario, valor_total_item)
+                (nome_original, nome_normalizado, quantidade,
+                 self._normalizar_unidade(item.unidade), valor_unitario, valor_total_item)
             )
 
         valor_bruto = sum((valor_total for *_, valor_total in itens_validados), Decimal('0.00'))
@@ -76,12 +78,15 @@ class NotaConfirmacaoService:
             raise ItemInvalidoError('Valor total da nota negativo.')
 
         itens_para_persistir = []
-        for nome, quantidade, unidade, valor_unitario, valor_total_item in itens_validados:
-            produto = self._produto_repository.obter_ou_criar(nome)
+        for (nome_original, nome_normalizado, quantidade, unidade, valor_unitario,
+             valor_total_item) in itens_validados:
+            # Mesmo nome normalizado = mesmo produto ("BISC CHOC" e "Biscoito Chocolate")
+            produto = self._produto_repository.obter_ou_criar(nome_original, nome_normalizado)
             itens_para_persistir.append(
                 ItemParaPersistir(
                     produto_id=produto.id,
-                    produto_nome=produto.nome,
+                    produto_nome_original=nome_original,
+                    produto_nome_normalizado=produto.nome_normalizado,
                     quantidade=quantidade,
                     unidade=unidade,
                     valor_unitario=valor_unitario,
@@ -99,10 +104,15 @@ class NotaConfirmacaoService:
         )
 
     @staticmethod
-    def _normalizar_nome_produto(nome):
+    def _nomes_do_produto(nome):
+        """(nome como veio na nota, nome normalizado que identifica o produto)."""
         if nome is None or not nome.strip():
             raise ItemInvalidoError('Item com produto vazio ou nulo.')
-        return nome.strip().upper()
+        original = nome.strip()[:TAMANHO_NOME]
+        normalizado = normalizar_nome_produto(original)[:TAMANHO_NOME].rstrip()
+        if not normalizado:
+            raise ItemInvalidoError('Nome de produto sem letras ou números: ' + original)
+        return original, normalizado
 
     @staticmethod
     def _normalizar_unidade(unidade):

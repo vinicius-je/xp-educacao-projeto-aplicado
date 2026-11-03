@@ -14,7 +14,9 @@ class Produto(Base):
     __tablename__ = 'produtos'
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    nome: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
+    # Nome para exibição (primeiro nome original visto); o produto é identificado pelo normalizado
+    nome: Mapped[str] = mapped_column(String(255), nullable=False)
+    nome_normalizado: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
 
 
 class NotaFiscal(Base):
@@ -36,6 +38,7 @@ class ItemProduto(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     nota_fiscal_id: Mapped[int] = mapped_column(ForeignKey('nota_fiscal.id'), nullable=False)
     produto_id: Mapped[int] = mapped_column(ForeignKey('produtos.id'), nullable=False)
+    produto_nome_original: Mapped[str] = mapped_column(String(255), nullable=False)
     valor_unitario: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
     quantidade: Mapped[Decimal] = mapped_column(Numeric(10, 3), nullable=False)
     unidade: Mapped[Optional[str]] = mapped_column(String(5))

@@ -1,23 +1,33 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Redirect, router, usePreventRemove } from 'expo-router';
+import { Feather } from '@expo/vector-icons';
+import { Redirect, router, Stack, usePreventRemove } from 'expo-router';
 import { useState } from 'react';
-import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
-import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useFieldArray, useForm, useWatch } from 'react-hook-form';
+import { Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ApiError } from '@/api/client';
 import { confirmarNota, type NotaResponse } from '@/api/notas';
 import { Aviso } from '@/components/Aviso';
 import { Botao } from '@/components/Botao';
-import { CampoTexto } from '@/components/CampoTexto';
-import { ItemCard } from '@/components/ItemCard';
-import { Cores, Espaco, Fonte, Raio } from '@/constants/theme';
+import { CampoNota } from '@/components/CampoNota';
+import { FotoOriginal } from '@/components/FotoOriginal';
+import { ItemNota } from '@/components/ItemNota';
+import { notificar, notificarSucesso } from '@/components/notificar';
+import { Secao } from '@/components/Secao';
+import { Accordion } from '@/components/ui/accordion';
+import { VisualizadorFoto } from '@/components/VisualizadorFoto';
+import { ALTURA_TOQUE, Cores, Espaco, Fonte } from '@/constants/theme';
 import {
+  CAMPOS_ITEM_CONFERIR,
+  contarErros,
   divergenciaDoTotal,
   ITEM_VAZIO,
+  itemPrecisaConferir,
   mascaraData,
   type NotaFormulario,
   notaSchema,
+  origemDoCampo,
   paraFormulario,
   paraPayload,
   somaItens,
@@ -31,27 +41,65 @@ export default function RevisaoScreen() {
   return <FormularioNota nota={nota} />;
 }
 
+/** Campos do topo que a foto deveria trazer. */
+const CAMPOS_TOPO_CONFERIR = ['empresa', 'data', 'valor_total'] as const;
+
+/** Quantos campos importantes vieram vazios da foto e ainda não foram preenchidos. */
+function contarAusentes(form: NotaFormulario, original: NotaFormulario): number {
+  const topo = CAMPOS_TOPO_CONFERIR.filter(
+    (campo) => origemDoCampo(form[campo], original[campo], true) === 'ausente',
+  ).length;
+  const itens = form.itens.reduce((total, item) => {
+    const extraido = item.extraido;
+    if (!extraido) return total;
+    return (
+      total +
+      CAMPOS_ITEM_CONFERIR.filter((campo) => origemDoCampo(item[campo], extraido[campo], true) === 'ausente')
+        .length
+    );
+  }, 0);
+  return topo + itens;
+}
+
 function FormularioNota({ nota }: { nota: NotaResponse }) {
+  const imagem = useNotaStore((s) => s.imagem);
   const limparImagem = useNotaStore((s) => s.limparImagem);
+  const [original] = useState(() => paraFormulario(nota));
   const [erroEnvio, setErroEnvio] = useState<string | null>(null);
   const [salvo, setSalvo] = useState(false);
+  const [fotoAberta, setFotoAberta] = useState(false);
 
   const {
     control,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    getValues,
+    formState: { errors, isSubmitting, isSubmitted },
   } = useForm<NotaFormulario>({
     resolver: zodResolver(notaSchema),
-    defaultValues: paraFormulario(nota),
+    defaultValues: original,
     mode: 'onBlur',
   });
-  const { fields, append, remove } = useFieldArray({ control, name: 'itens' });
+  const { fields, append, insert, remove } = useFieldArray({ control, name: 'itens' });
 
-  const itens = useWatch({ control, name: 'itens' });
-  const valorPago = useWatch({ control, name: 'valor_total' });
-  const desconto = useWatch({ control, name: 'desconto' });
-  const soma = somaItens(itens);
-  const divergencia = divergenciaDoTotal(itens, valorPago, desconto);
+  // Itens com algo a conferir já começam abertos; os demais ficam como resumo
+  const [abertos, setAbertos] = useState<string[]>(() =>
+    fields.filter((_, i) => itemPrecisaConferir(original.itens[i])).map((f) => f.id),
+  );
+  // O id do item adicionado só existe no render seguinte ao append
+  const [abrirAPartirDe, setAbrirAPartirDe] = useState<number | null>(null);
+  if (abrirAPartirDe !== null && fields.length > abrirAPartirDe) {
+    const novos = fields.slice(abrirAPartirDe).map((f) => f.id);
+    setAbrirAPartirDe(null);
+    setAbertos((atuais) => [...atuais, ...novos]);
+  }
+
+  const form = useWatch({ control }) as NotaFormulario;
+  const soma = somaItens(form.itens);
+  const divergencia = divergenciaDoTotal(form.itens, form.valor_total, form.desconto);
+  const ausentes = contarAusentes(form, original);
+  const totalErros = contarErros(errors);
+  const nadaReconhecido =
+    original.itens.length === 0 && CAMPOS_TOPO_CONFERIR.every((campo) => !original[campo]);
 
   // Os dados extraídos só existem em memória: confirmar antes de descartar
   const desativarConfirmacao = usePreventRemove(!salvo, ({ repeat }) => {
@@ -68,151 +116,232 @@ function FormularioNota({ nota }: { nota: NotaResponse }) {
     ]);
   });
 
-  const salvar = handleSubmit(async (form) => {
-    setErroEnvio(null);
-    try {
-      const criada = await confirmarNota(paraPayload(form, nota.imagem_id));
-      setSalvo(true);
-      desativarConfirmacao();
-      Alert.alert('Nota salva', `Compra de ${formatarMoeda(criada.valor_total)} registrada.`);
-      limparImagem();
-      router.dismissTo('/');
-    } catch (e) {
-      setErroEnvio(e instanceof ApiError ? e.message : 'Erro inesperado ao salvar a nota.');
-    }
-  });
+  function adicionarItem() {
+    setAbrirAPartirDe(fields.length);
+    append({ ...ITEM_VAZIO });
+  }
+
+  function removerItem(indice: number) {
+    const item = getValues(`itens.${indice}`);
+    remove(indice);
+    notificar('Item removido', {
+      descricao: item.produto.trim() || undefined,
+      acao: {
+        rotulo: 'Desfazer',
+        aoTocar: () => insert(Math.min(indice, getValues('itens').length), item),
+      },
+    });
+  }
+
+  const salvar = handleSubmit(
+    async (dados) => {
+      setErroEnvio(null);
+      try {
+        const criada = await confirmarNota(paraPayload(dados, nota.imagem_id));
+        setSalvo(true);
+        desativarConfirmacao();
+        notificarSucesso('Nota salva', `Compra de ${formatarMoeda(criada.valor_total)} registrada.`);
+        limparImagem();
+        router.dismissTo('/');
+      } catch (e) {
+        setErroEnvio(e instanceof ApiError ? e.message : 'Erro inesperado ao salvar a nota.');
+      }
+    },
+    (erros) => {
+      // Abre os itens com erro para a mensagem aparecer junto do campo
+      const comErro = fields.filter((_, i) => erros.itens?.[i]).map((f) => f.id);
+      setAbertos((atuais) => [...new Set([...atuais, ...comErro])]);
+    },
+  );
 
   const erroItens = errors.itens?.root?.message ?? errors.itens?.message;
 
   return (
     <SafeAreaView style={styles.tela} edges={['bottom']}>
+      {imagem ? (
+        <Stack.Screen
+          options={{
+            headerRight: () => (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Ver foto original"
+                onPress={() => setFotoAberta(true)}
+                hitSlop={8}
+                style={styles.botaoCabecalho}>
+                <Feather name="image" size={18} color={Cores.primaria} />
+                <Text style={styles.textoBotaoCabecalho}>Ver foto</Text>
+              </Pressable>
+            ),
+          }}
+        />
+      ) : null}
+
       <KeyboardAvoidingView style={styles.tela} behavior="padding" keyboardVerticalOffset={96}>
-        <ScrollView contentContainerStyle={styles.conteudo} keyboardShouldPersistTaps="handled">
-          <Text style={styles.secao}>Dados da compra</Text>
-          <View style={styles.card}>
-            <Controller
-              control={control}
-              name="empresa"
-              render={({ field }) => (
-                <CampoTexto
-                  rotulo="Estabelecimento"
-                  value={field.value}
-                  onChangeText={field.onChange}
-                  onBlur={field.onBlur}
-                  erro={errors.empresa?.message}
-                />
-              )}
-            />
-            <Controller
-              control={control}
-              name="data"
-              render={({ field }) => (
-                <CampoTexto
-                  rotulo="Data da compra"
-                  value={field.value}
-                  onChangeText={(texto) => field.onChange(mascaraData(texto))}
-                  onBlur={field.onBlur}
-                  keyboardType="number-pad"
-                  placeholder="DD/MM/AAAA"
-                  maxLength={10}
-                  erro={errors.data?.message}
-                />
-              )}
-            />
+        <ScrollView
+          contentContainerStyle={styles.conteudo}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag">
+          <View style={styles.intro}>
+            <Text style={styles.titulo} accessibilityRole="header">
+              Revise os dados
+            </Text>
+            <Text style={styles.subtitulo}>
+              Preenchemos os campos com o que lemos na foto. Compare e corrija o que estiver diferente.
+            </Text>
           </View>
 
-          <Text style={styles.secao}>Itens ({fields.length})</Text>
-          {fields.map((field, indice) => (
-            <ItemCard
-              key={field.id}
-              indice={indice}
-              control={control}
-              erros={errors.itens}
-              onRemover={() => remove(indice)}
-            />
-          ))}
-          {erroItens && <Aviso mensagem={erroItens} />}
-          <Botao titulo="Adicionar item" variante="secundaria" onPress={() => append({ ...ITEM_VAZIO })} />
+          {imagem ? <FotoOriginal uri={imagem.uri} onAmpliar={() => setFotoAberta(true)} /> : null}
 
-          <Text style={styles.secao}>Totais</Text>
-          <View style={styles.card}>
+          {nadaReconhecido ? (
+            <View style={styles.bloco}>
+              <Aviso
+                tipo="alerta"
+                titulo="Não reconhecemos os dados desta foto"
+                mensagem="Preencha os campos abaixo ou volte e tente uma foto mais nítida."
+              />
+              <Botao titulo="Escolher outra foto" variante="secundaria" icone="camera" onPress={() => router.back()} />
+            </View>
+          ) : ausentes > 0 ? (
+            <Aviso
+              tipo="alerta"
+              titulo={ausentes === 1 ? '1 campo para conferir' : `${ausentes} campos para conferir`}
+              mensagem="Não encontramos esses dados na foto. Eles estão marcados com “Não encontrado” ou “Conferir”."
+            />
+          ) : null}
+
+          <Secao titulo="Compra" cartao>
+            <CampoNota
+              control={control}
+              name="empresa"
+              rotulo="Estabelecimento"
+              original={original.empresa}
+              sinalizarAusente
+              autoCapitalize="characters"
+            />
+            <CampoNota
+              control={control}
+              name="data"
+              rotulo="Data da compra"
+              original={original.data}
+              sinalizarAusente
+              transformar={mascaraData}
+              keyboardType="number-pad"
+              placeholder="DD/MM/AAAA"
+              maxLength={10}
+            />
+          </Secao>
+
+          <Secao
+            titulo={`Itens (${fields.length})`}
+            descricao={fields.length > 0 ? 'Toque em um item para ver e editar os detalhes.' : undefined}>
+            {fields.length > 0 ? (
+              <Accordion type="multiple" value={abertos} onValueChange={setAbertos}>
+                {fields.map((field, indice) => (
+                  <ItemNota
+                    key={field.id}
+                    value={field.id}
+                    indice={indice}
+                    control={control}
+                    temErro={Boolean(errors.itens?.[indice])}
+                    onRemover={() => removerItem(indice)}
+                  />
+                ))}
+              </Accordion>
+            ) : (
+              <Aviso tipo="info" mensagem="Nenhum item reconhecido. Adicione os produtos da nota." />
+            )}
+            {erroItens ? <Aviso mensagem={erroItens} /> : null}
+            <Botao titulo="Adicionar item" icone="plus" variante="secundaria" onPress={adicionarItem} />
+          </Secao>
+
+          <Secao titulo="Valores" cartao>
             <View style={styles.soma}>
               <Text style={styles.rotuloSoma}>Soma dos itens</Text>
               <Text style={styles.valorSoma}>{formatarMoeda(soma)}</Text>
             </View>
             <View style={styles.linha}>
-              <Controller
+              <CampoNota
                 control={control}
                 name="desconto"
-                render={({ field }) => (
-                  <CampoTexto
-                    rotulo="Desconto (R$)"
-                    value={field.value}
-                    onChangeText={field.onChange}
-                    onBlur={field.onBlur}
-                    keyboardType="decimal-pad"
-                    placeholder="0,00"
-                    erro={errors.desconto?.message}
-                    estilo={styles.coluna}
-                  />
-                )}
+                rotulo="Desconto (R$)"
+                original={original.desconto}
+                keyboardType="decimal-pad"
+                placeholder="0,00"
+                estilo={styles.coluna}
               />
-              <Controller
+              <CampoNota
                 control={control}
                 name="valor_total"
-                render={({ field }) => (
-                  <CampoTexto
-                    rotulo="Valor pago (R$)"
-                    value={field.value}
-                    onChangeText={field.onChange}
-                    onBlur={field.onBlur}
-                    keyboardType="decimal-pad"
-                    erro={errors.valor_total?.message}
-                    estilo={styles.coluna}
-                  />
-                )}
+                rotulo="Valor pago (R$)"
+                original={original.valor_total}
+                sinalizarAusente
+                keyboardType="decimal-pad"
+                estilo={styles.coluna}
               />
             </View>
-            {divergencia !== null && (
+            {divergencia !== null ? (
               <Aviso
                 tipo="alerta"
                 mensagem={`O valor pago difere da soma dos itens menos o desconto em ${formatarMoeda(Math.abs(divergencia))}. Confira os valores.`}
               />
-            )}
-          </View>
+            ) : null}
+          </Secao>
         </ScrollView>
 
         <View style={styles.rodape}>
-          {erroEnvio && <Aviso mensagem={erroEnvio} />}
-          <Botao titulo="Salvar" onPress={salvar} carregando={isSubmitting} />
+          {isSubmitted && totalErros > 0 ? (
+            <Aviso
+              titulo="Não foi possível salvar"
+              mensagem={
+                totalErros === 1
+                  ? 'Corrija o campo marcado com erro.'
+                  : `Corrija os ${totalErros} campos marcados com erro.`
+              }
+            />
+          ) : null}
+          {erroEnvio ? <Aviso titulo="Não foi possível salvar" mensagem={erroEnvio} /> : null}
+          <Botao titulo="Confirmar e salvar" icone="check" onPress={salvar} carregando={isSubmitting} />
         </View>
       </KeyboardAvoidingView>
+
+      {imagem ? (
+        <VisualizadorFoto uri={imagem.uri} visivel={fotoAberta} onFechar={() => setFotoAberta(false)} />
+      ) : null}
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   tela: { flex: 1, backgroundColor: Cores.fundo },
-  conteudo: { padding: Espaco.md, gap: Espaco.md, paddingBottom: Espaco.xl },
-  secao: { fontSize: Fonte.media, fontWeight: '600', color: Cores.texto, marginTop: Espaco.sm },
-  card: {
-    backgroundColor: Cores.superficie,
-    borderRadius: Raio.md,
-    borderWidth: 1,
-    borderColor: Cores.borda,
-    padding: Espaco.md,
-    gap: Espaco.md,
+  conteudo: {
+    paddingHorizontal: Espaco.tela,
+    paddingTop: Espaco.sm,
+    paddingBottom: Espaco.xl,
+    gap: Espaco.lg,
   },
+  intro: { gap: Espaco.sm },
+  titulo: { fontSize: Fonte.tituloTela, fontWeight: '700', color: Cores.texto },
+  subtitulo: { fontSize: Fonte.normal, lineHeight: 22, color: Cores.textoSecundario },
+  bloco: { gap: Espaco.sm + Espaco.xs },
   soma: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   rotuloSoma: { fontSize: Fonte.normal, color: Cores.textoSecundario },
-  valorSoma: { fontSize: Fonte.media, fontWeight: '600', color: Cores.texto },
+  valorSoma: { fontSize: Fonte.media, fontWeight: '600', color: Cores.texto, fontVariant: ['tabular-nums'] },
   linha: { flexDirection: 'row', gap: Espaco.md },
   coluna: { flex: 1 },
   rodape: {
-    padding: Espaco.md,
-    gap: Espaco.sm,
+    paddingHorizontal: Espaco.tela,
+    paddingVertical: Espaco.md,
+    gap: Espaco.sm + Espaco.xs,
     backgroundColor: Cores.superficie,
     borderTopWidth: 1,
     borderTopColor: Cores.borda,
   },
+  botaoCabecalho: {
+    minHeight: ALTURA_TOQUE,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Espaco.xs + 2,
+    paddingHorizontal: Espaco.xs,
+  },
+  textoBotaoCabecalho: { fontSize: Fonte.normal, fontWeight: '600', color: Cores.primaria },
 });

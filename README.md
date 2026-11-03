@@ -154,6 +154,24 @@ docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
 O prefixo do volume é o nome da pasta do projeto; confira com `docker volume ls`.
 **Todos os dados do banco são apagados.**
 
+### Atualizar um banco existente sem perder dados
+
+Bancos criados antes da normalização de nomes de produto não têm `produtos.nome_normalizado`,
+`itens_produtos.produto_nome_original` nem os índices do dashboard. Para atualizar no lugar:
+
+```bash
+# backup antes (a pasta storage/ não vai para o git)
+docker exec postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner' > storage/backups/nota_fiscal.sql
+
+python scripts/migrar_normalizacao_produtos.py
+docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build api
+```
+
+O script roda numa transação (se algo falhar, nada muda) e pode ser executado mais de uma
+vez. Se dois produtos existentes ficarem com o mesmo nome normalizado, ele para sem alterar
+nada: mesclar produtos é uma decisão manual. Nos itens antigos, o nome original fica igual ao
+nome do produto, porque o texto de cada item não era guardado.
+
 ---
 
 ## Endpoints
@@ -200,6 +218,57 @@ Regras de gravação:
   itens menos o desconto.
 - O desconto não pode ser maior que a soma dos itens.
 - A quantidade é gravada com 3 casas decimais (itens em KG).
+- O produto é identificado pelo **nome normalizado** (ver abaixo). Cada item guarda também o
+  nome como veio na nota (`produto_nome_original`); a resposta traz os dois (`produto` e
+  `produto_normalizado`).
+
+#### Normalização do nome do produto
+
+`normalizar_nome_produto` ([src/utils/texto.py](src/utils/texto.py)) evita produtos duplicados
+por diferença de escrita. Regras, nesta ordem: minúsculas, sem acentos, pontuação vira espaço,
+espaços repetidos removidos e abreviações conhecidas expandidas.
+
+| Na nota | Normalizado |
+|---------|-------------|
+| `AÇÚCAR REFINADO` | `acucar refinado` |
+| `LEITE-INTEGRAL` | `leite integral` |
+| `BISC. CHOC` | `biscoito chocolate` |
+| `SUCO S/AÇÚCAR 1,5L` | `suco sem acucar 1.5l` |
+
+- Números, unidades e palavras como `zero`, `light`, `diet` e `integral` são mantidos.
+- Vírgula ou ponto entre dígitos é separador decimal e vira `.` (`1,5L` = `1.5L`).
+- As abreviações ficam em [src/utils/abreviacoes.py](src/utils/abreviacoes.py) e só são
+  trocadas por palavra inteira. Para incluir uma, adicione a chave já normalizada (ex.:
+  `'requeij': 'requeijao'`) e rode `pytest tests/test_texto.py`: os testes conferem se o
+  dicionário está consistente.
+- Não há IA nem comparação aproximada: nomes diferentes depois da normalização continuam sendo
+  produtos diferentes.
+
+### Dashboard
+
+Rotas de leitura (`GET`). Datas em `AAAA-MM-DD`, períodos inclusivos. Sem `inicio`/`fim`, o
+período é o mês corrente até hoje. Valores em reais; percentuais com uma casa decimal.
+
+| Rota | O que devolve |
+|------|---------------|
+| `/dashboard/resumo?inicio&fim` | Notas, total gasto, ticket médio, descontos; comparação com o período anterior; projeção do mês corrente |
+| `/dashboard/evolucao/mensal?meses=12` | Gasto por mês até o mês corrente (meses sem compra com zero) |
+| `/dashboard/evolucao/diaria?mes=AAAA-MM` | Gasto acumulado dia a dia no mês e no mês anterior |
+| `/dashboard/evolucao/dia-semana?inicio&fim` | Notas e gasto por dia da semana |
+| `/dashboard/economia?inicio&fim` | Descontos por mês e % sobre o valor bruto (pago + desconto) |
+| `/dashboard/produtos?inicio&fim&ordem=gasto\|frequencia&limite=10` | Produtos com maior gasto ou que mais aparecem nas notas |
+| `/dashboard/produtos/variacao-preco?inicio&fim&limite=10` | Primeiro x último preço unitário no período, por produto e unidade |
+| `/produtos/{id}` | Histórico de preços, último preço por estabelecimento e consumo mensal |
+
+Período de comparação do resumo: se o período começa no dia 1 e fica dentro de um mês, compara
+com os mesmos dias do mês anterior (1 a 3/11 com 1 a 3/10; o mês inteiro com o mês anterior
+inteiro). Nos demais casos, com o mesmo número de dias imediatamente antes.
+
+`422` para período inválido (início depois do fim, mais de 2 anos, mês no futuro) e `404` para
+produto inexistente.
+
+> Não há usuários: o dashboard mostra todas as notas do banco. Antes de expor a API fora da
+> rede local, é preciso autenticação e uma coluna de usuário em `nota_fiscal`.
 
 O modelo de dados está em [docs/diagram.md](docs/diagram.md).
 
@@ -250,8 +319,17 @@ Para rodar os testes:
 pytest
 ```
 
-Os testes não precisam de Docker: o LLM e o banco são simulados. O teste de OCR baixa os
-modelos do RapidOCR (~31 MB) na primeira execução.
+Os testes unitários não precisam de Docker: o LLM e o banco são simulados. O teste de OCR
+baixa os modelos do RapidOCR (~31 MB) na primeira execução.
+
+Os testes em `tests/integracao` rodam as consultas no Postgres do Docker, num banco separado
+(`<POSTGRES_DB>_test`, criado automaticamente e recriado a partir do `init.sql`). O banco
+principal não é tocado. Sem o Postgres no ar, eles são pulados.
+
+```bash
+pytest -m "not integracao"   # só os unitários
+pytest tests/integracao      # só os de integração
+```
 
 ---
 

@@ -46,7 +46,7 @@ export function ScanAnimation({ uri }: { uri: string }) {
       {!reduzirMovimento && (
         <Animated.View style={[styles.faixa, estiloFaixa]}>
           <LinearGradient
-            colors={['rgba(22,99,214,0)', 'rgba(22,99,214,0.45)', 'rgba(22,99,214,0)']}
+            colors={[Cores.faixaLeituraTransparente, Cores.faixaLeitura, Cores.faixaLeituraTransparente]}
             style={StyleSheet.absoluteFill}
           />
           <View style={styles.linha} />

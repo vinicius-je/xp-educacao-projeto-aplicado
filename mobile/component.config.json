@@ -1,0 +1,18 @@
+{
+  "$schema": "https://reacticx.com/schema/component.config.json",
+  "outDir": "src/components/ui",
+  "structure": "flat",
+  "aliases": {
+    "components": "@/components/ui",
+    "utils": "@/components/ui/utils",
+    "hooks": "@/components/ui/hooks"
+  },
+  "paths": {
+    "utils": "src/components/ui/utils",
+    "hooks": "src/components/ui/hooks",
+    "types": "src/components/ui/types",
+    "examples": "src/components/ui/examples"
+  },
+  "installDependencies": "never",
+  "packageManager": "npm"
+}

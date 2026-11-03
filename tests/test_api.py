@@ -127,6 +127,8 @@ def test_confirmar_nota(client, session):
     assert body['valor_total'] == 1.0
     assert body['itens'][0]['quantidade'] == 0.176
     assert body['itens'][0]['unidade'] == 'KG'
+    assert body['itens'][0]['produto'] == 'banana'
+    assert body['itens'][0]['produto_normalizado'] == 'banana'
     assert 'desconto' not in body['itens'][0]
     assert session.commits == 1
 

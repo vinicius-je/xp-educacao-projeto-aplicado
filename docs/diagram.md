@@ -21,6 +21,7 @@ direction LR
 
   class ItensProdutos {
     +int id
+    +string ProdutoNomeOriginal
     +decimal ValorUnitario
     +decimal Quantidade
     +string Unidade
@@ -30,6 +31,7 @@ direction LR
   class Produtos {
     +int id
     +string Nome
+    +string NomeNormalizado
   }
 
   NotaFiscal "1" --> "*" ItensProdutos : contem
@@ -58,6 +60,7 @@ direction LR
 | Campo          | Tipo          | Observação                                   |
 |----------------|---------------|----------------------------------------------|
 | id             | int           |                                              |
+| produto_nome_original | string | nome como veio na nota (revisado pelo usuário) |
 | valor_unitario | decimal(10,2) |                                              |
 | quantidade     | decimal(10,3) | 3 casas: itens em KG (ex.: 0,176)            |
 | unidade        | string        | `UN` ou `KG`                                 |
