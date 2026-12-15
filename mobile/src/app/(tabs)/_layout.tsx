@@ -1,7 +1,7 @@
 import { Feather } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 
-import { Cores, Fonte } from '@/constants/theme';
+import { Cores, Familia, Tipo } from '@/constants/theme';
 
 export default function AbasLayout() {
   return (
@@ -12,7 +12,7 @@ export default function AbasLayout() {
         tabBarActiveTintColor: Cores.primaria,
         tabBarInactiveTintColor: Cores.textoSecundario,
         tabBarStyle: { backgroundColor: Cores.superficie, borderTopColor: Cores.borda },
-        tabBarLabelStyle: { fontSize: Fonte.pequena - 2, fontWeight: '600' },
+        tabBarLabelStyle: { ...Tipo.legenda, fontFamily: Familia.seminegrito },
         sceneStyle: { backgroundColor: Cores.fundo },
       }}>
       <Tabs.Screen
