@@ -107,15 +107,6 @@ export const Familia = {
   negrito: 'Inter_700Bold',
 } as const;
 
-/** @deprecated Temporário: use os presets de `Tipo`. */
-export const Fonte = {
-  pequena: 14,
-  normal: 16,
-  media: 18,
-  titulo: 24,
-  tituloTela: 26,
-} as const;
-
 /** Números alinhados em colunas (valores, totais, porcentagens). */
 const NUMEROS: TextStyle = { fontVariant: ['tabular-nums'] };
 

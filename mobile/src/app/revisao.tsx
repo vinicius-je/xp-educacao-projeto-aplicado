@@ -9,7 +9,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError } from '@/api/client';
 import { confirmarNota, type NotaResponse } from '@/api/notas';
 import { Aviso } from '@/components/Aviso';
+import { BarraAcoes } from '@/components/BarraAcoes';
 import { Botao } from '@/components/Botao';
+import { CabecalhoTela } from '@/components/CabecalhoTela';
 import { CampoNota } from '@/components/CampoNota';
 import { FotoOriginal } from '@/components/FotoOriginal';
 import { ItemNota } from '@/components/ItemNota';
@@ -17,7 +19,7 @@ import { notificar, notificarSucesso } from '@/components/notificar';
 import { Secao } from '@/components/Secao';
 import { Accordion } from '@/components/ui/accordion';
 import { VisualizadorFoto } from '@/components/VisualizadorFoto';
-import { ALTURA_TOQUE, Cores, Espaco, Fonte } from '@/constants/theme';
+import { ALTURA_TOQUE, Cores, Espaco, Tipo } from '@/constants/theme';
 import {
   CAMPOS_ITEM_CONFERIR,
   contarErros,
@@ -181,14 +183,10 @@ function FormularioNota({ nota }: { nota: NotaResponse }) {
           contentContainerStyle={styles.conteudo}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag">
-          <View style={styles.intro}>
-            <Text style={styles.titulo} accessibilityRole="header">
-              Revise os dados
-            </Text>
-            <Text style={styles.subtitulo}>
-              Preenchemos os campos com o que lemos na foto. Compare e corrija o que estiver diferente.
-            </Text>
-          </View>
+          <CabecalhoTela
+            titulo="Revise os dados"
+            subtitulo="Preenchemos os campos com o que lemos na foto. Compare e corrija o que estiver diferente."
+          />
 
           {imagem ? <FotoOriginal uri={imagem.uri} onAmpliar={() => setFotoAberta(true)} /> : null}
 
@@ -288,7 +286,7 @@ function FormularioNota({ nota }: { nota: NotaResponse }) {
           </Secao>
         </ScrollView>
 
-        <View style={styles.rodape}>
+        <BarraAcoes>
           {isSubmitted && totalErros > 0 ? (
             <Aviso
               titulo="Não foi possível salvar"
@@ -301,7 +299,7 @@ function FormularioNota({ nota }: { nota: NotaResponse }) {
           ) : null}
           {erroEnvio ? <Aviso titulo="Não foi possível salvar" mensagem={erroEnvio} /> : null}
           <Botao titulo="Confirmar e salvar" icone="check" onPress={salvar} carregando={isSubmitting} />
-        </View>
+        </BarraAcoes>
       </KeyboardAvoidingView>
 
       {imagem ? (
@@ -319,23 +317,12 @@ const styles = StyleSheet.create({
     paddingBottom: Espaco.xl,
     gap: Espaco.lg,
   },
-  intro: { gap: Espaco.sm },
-  titulo: { fontSize: Fonte.tituloTela, fontWeight: '700', color: Cores.texto },
-  subtitulo: { fontSize: Fonte.normal, lineHeight: 22, color: Cores.textoSecundario },
   bloco: { gap: Espaco.sm + Espaco.xs },
   soma: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  rotuloSoma: { fontSize: Fonte.normal, color: Cores.textoSecundario },
-  valorSoma: { fontSize: Fonte.media, fontWeight: '600', color: Cores.texto, fontVariant: ['tabular-nums'] },
+  rotuloSoma: { ...Tipo.corpo, color: Cores.textoSecundario },
+  valorSoma: { ...Tipo.valor, color: Cores.texto },
   linha: { flexDirection: 'row', gap: Espaco.md },
   coluna: { flex: 1 },
-  rodape: {
-    paddingHorizontal: Espaco.tela,
-    paddingVertical: Espaco.md,
-    gap: Espaco.sm + Espaco.xs,
-    backgroundColor: Cores.superficie,
-    borderTopWidth: 1,
-    borderTopColor: Cores.borda,
-  },
   botaoCabecalho: {
     minHeight: ALTURA_TOQUE,
     flexDirection: 'row',
@@ -343,5 +330,5 @@ const styles = StyleSheet.create({
     gap: Espaco.xs + 2,
     paddingHorizontal: Espaco.xs,
   },
-  textoBotaoCabecalho: { fontSize: Fonte.normal, fontWeight: '600', color: Cores.primaria },
+  textoBotaoCabecalho: { ...Tipo.botao, color: Cores.primaria },
 });

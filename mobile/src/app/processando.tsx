@@ -7,9 +7,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, RequisicaoCanceladaError } from '@/api/client';
 import { extrairNota } from '@/api/notas';
 import { Aviso } from '@/components/Aviso';
+import { BarraAcoes } from '@/components/BarraAcoes';
 import { Botao } from '@/components/Botao';
 import { ScanAnimation } from '@/components/ScanAnimation';
-import { Cores, Espaco, Fonte } from '@/constants/theme';
+import { Cores, Espaco, Tipo } from '@/constants/theme';
 import { useNotaStore } from '@/nota/store';
 
 // A API responde de uma vez: as mensagens só indicam que o trabalho continua
@@ -82,7 +83,7 @@ export default function ProcessandoScreen() {
         )}
       </View>
 
-      <View style={styles.acoes}>
+      <BarraAcoes>
         {erro ? (
           <>
             <Botao titulo="Tentar novamente" onPress={tentarNovamente} />
@@ -91,7 +92,7 @@ export default function ProcessandoScreen() {
         ) : (
           <Botao titulo="Cancelar" variante="secundaria" onPress={() => router.back()} />
         )}
-      </View>
+      </BarraAcoes>
     </SafeAreaView>
   );
 }
@@ -100,7 +101,7 @@ const styles = StyleSheet.create({
   tela: { flex: 1, backgroundColor: Cores.fundo },
   conteudo: { flex: 1, padding: Espaco.lg, gap: Espaco.lg, justifyContent: 'center' },
   bloco: { gap: Espaco.sm, alignItems: 'center', minHeight: 72 },
-  titulo: { fontSize: Fonte.titulo, fontWeight: '600', color: Cores.texto, textAlign: 'center' },
-  dica: { fontSize: Fonte.normal, color: Cores.textoSecundario, textAlign: 'center' },
-  acoes: { padding: Espaco.md, gap: Espaco.sm },
+  // A mensagem é o título da tela: não há outro cabeçalho aqui
+  titulo: { ...Tipo.tituloTela, color: Cores.texto, textAlign: 'center' },
+  dica: { ...Tipo.corpo, color: Cores.textoSecundario, textAlign: 'center' },
 });
