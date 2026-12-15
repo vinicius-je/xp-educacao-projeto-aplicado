@@ -41,10 +41,11 @@ direction LR
 ## Atributos
 
 ### `produtos`
-| Campo | Tipo   |
-|-------|--------|
-| id    | int    |
-| nome  | string |
+| Campo            | Tipo   | Observação                                          |
+|------------------|--------|-----------------------------------------------------|
+| id               | int    |                                                     |
+| nome             | string | nome de exibição: o primeiro nome original visto    |
+| nome_normalizado | string | único; identifica o produto (`utils/texto.py`)      |
 
 ### `nota_fiscal`
 | Campo       | Tipo          | Observação                                  |
