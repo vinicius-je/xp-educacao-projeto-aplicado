@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: Cores.borda,
   },
-  veu: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(255,255,255,0.25)' },
+  veu: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: Cores.veuFoto },
   faixa: { position: 'absolute', left: 0, right: 0, top: 0, height: ALTURA_FAIXA, justifyContent: 'center' },
-  linha: { height: 2, backgroundColor: Cores.primaria },
+  linha: { height: 2, backgroundColor: Cores.destaque },
 });

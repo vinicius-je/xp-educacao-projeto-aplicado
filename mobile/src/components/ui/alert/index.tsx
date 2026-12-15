@@ -3,6 +3,7 @@ import { Platform, StyleSheet, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 
 import { createCompoundComponent } from "@/components/ui/utils/create-compound-component";
+import { Familia } from "@/constants/theme";
 import { AlertContext, useAlert } from "./context";
 import { ALERT_THEME, ALERT_VARIANT_ICON } from "./const";
 import type {
@@ -118,10 +119,11 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 14.5,
-    fontWeight: "600",
+    fontFamily: Familia.seminegrito, // Adaptado: peso pela família (Inter)
     letterSpacing: -0.1,
   },
   description: {
+    fontFamily: Familia.regular, // Adaptado: Inter
     fontSize: 13,
     lineHeight: 18,
   },

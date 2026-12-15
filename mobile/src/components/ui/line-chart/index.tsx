@@ -39,6 +39,7 @@ import {
 } from "@shopify/react-native-skia";
 import { scheduleOnRN } from "react-native-worklets";
 import { createCompoundComponent } from "@/components/ui/utils/create-compound-component";
+import { Familia } from "@/constants/theme";
 import {
   buildAreaPath,
   buildGridPath,
@@ -724,7 +725,7 @@ const styles = StyleSheet.create({
   tooltipText: {
     color: "#FAFAFA",
     fontSize: 12,
-    fontWeight: "600",
+    fontFamily: Familia.seminegrito, // Adaptado: peso pela família (Inter)
     letterSpacing: 0.3,
   },
 });

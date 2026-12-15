@@ -1,7 +1,7 @@
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { Alert, type TAlertVariant } from '@/components/ui/alert';
-import { Fonte, Raio } from '@/constants/theme';
+import { Familia, Raio, Tipo } from '@/constants/theme';
 
 export type TipoAviso = 'erro' | 'alerta' | 'sucesso' | 'info';
 
@@ -42,6 +42,6 @@ export function Aviso({ mensagem, titulo, tipo = 'erro', estilo }: Props) {
 const styles = StyleSheet.create({
   // Sem sombra: o fundo colorido já separa o aviso do restante
   raiz: { borderRadius: Raio.md, shadowOpacity: 0, elevation: 0 },
-  titulo: { fontSize: Fonte.pequena, fontWeight: '600' },
-  descricao: { fontSize: Fonte.pequena, lineHeight: 20 },
+  titulo: { ...Tipo.rotulo, fontFamily: Familia.seminegrito },
+  descricao: Tipo.rotulo,
 });

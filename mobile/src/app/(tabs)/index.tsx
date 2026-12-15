@@ -1,14 +1,16 @@
-import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Aviso } from '@/components/Aviso';
+import { BarraAcoes } from '@/components/BarraAcoes';
 import { Botao } from '@/components/Botao';
-import { Cores, Espaco, Fonte, Raio } from '@/constants/theme';
+import { CabecalhoTela } from '@/components/CabecalhoTela';
+import { EstadoVazio } from '@/components/EstadoVazio';
+import { Cores, Espaco, Raio } from '@/constants/theme';
 import { useNotaStore } from '@/nota/store';
 import { prepararImagem } from '@/utils/imagem';
 
@@ -60,12 +62,10 @@ export default function UploadScreen() {
   return (
     <SafeAreaView style={styles.tela} edges={['top']}>
       <ScrollView contentContainerStyle={styles.conteudo}>
-        <View style={styles.intro}>
-          <Text style={styles.titulo} accessibilityRole="header">
-            Nova nota
-          </Text>
-          <Text style={styles.subtitulo}>Envie a foto do cupom fiscal para extrair os dados da compra.</Text>
-        </View>
+        <CabecalhoTela
+          titulo="Nova nota"
+          subtitulo="Envie a foto do cupom fiscal para extrair os dados da compra."
+        />
 
         {imagem ? (
           <Image
@@ -75,13 +75,12 @@ export default function UploadScreen() {
             accessibilityLabel="Foto da nota selecionada"
           />
         ) : (
-          <View style={styles.vazio}>
-            <Feather name="file-text" size={32} color={Cores.textoSecundario} />
-            <Text style={styles.tituloVazio}>Nenhuma foto selecionada</Text>
-            <Text style={styles.dica}>
-              Fotografe o cupom inteiro, bem iluminado e sem dobras. Depois recorte só a nota.
-            </Text>
-          </View>
+          <EstadoVazio
+            icone="file-text"
+            titulo="Nenhuma foto selecionada"
+            mensagem="Fotografe o cupom inteiro, bem iluminado e sem dobras. Depois recorte só a nota."
+            estilo={styles.vazio}
+          />
         )}
 
         {semPermissao && (
@@ -93,7 +92,7 @@ export default function UploadScreen() {
         {erro && <Aviso mensagem={erro} />}
       </ScrollView>
 
-      <View style={styles.acoes}>
+      <BarraAcoes>
         {imagem ? (
           <>
             <Botao titulo="Processar nota" icone="arrow-right" onPress={() => router.push('/processando')} desabilitado={preparando} />
@@ -105,7 +104,7 @@ export default function UploadScreen() {
             <Botao titulo="Escolher da galeria" icone="image" variante="secundaria" onPress={() => escolher('galeria')} desabilitado={preparando} />
           </>
         )}
-      </View>
+      </BarraAcoes>
     </SafeAreaView>
   );
 }
@@ -113,24 +112,7 @@ export default function UploadScreen() {
 const styles = StyleSheet.create({
   tela: { flex: 1, backgroundColor: Cores.fundo },
   conteudo: { flexGrow: 1, paddingHorizontal: Espaco.tela, paddingVertical: Espaco.lg, gap: Espaco.lg },
-  intro: { gap: Espaco.sm },
-  titulo: { fontSize: Fonte.tituloTela, fontWeight: '700', color: Cores.texto },
-  subtitulo: { fontSize: Fonte.normal, lineHeight: 22, color: Cores.textoSecundario },
-  vazio: {
-    flex: 1,
-    minHeight: 280,
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: Espaco.sm,
-    borderWidth: 2,
-    borderStyle: 'dashed',
-    borderColor: Cores.borda,
-    borderRadius: Raio.lg,
-    padding: Espaco.lg,
-  },
-  tituloVazio: { fontSize: Fonte.media, fontWeight: '600', color: Cores.texto, textAlign: 'center' },
-  dica: { fontSize: Fonte.normal, color: Cores.textoSecundario, textAlign: 'center', lineHeight: 22 },
-  previa: { width: '100%', aspectRatio: 3 / 4, borderRadius: Raio.lg, backgroundColor: Cores.borda },
+  vazio: { flex: 1, minHeight: 280 },
+  previa: { width: '100%', aspectRatio: 3 / 4, borderRadius: Raio.lg, backgroundColor: Cores.divisor },
   permissao: { gap: Espaco.sm },
-  acoes: { paddingHorizontal: Espaco.tela, paddingVertical: Espaco.md, gap: Espaco.sm + Espaco.xs, backgroundColor: Cores.superficie, borderTopWidth: 1, borderTopColor: Cores.borda },
 });

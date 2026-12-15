@@ -9,7 +9,7 @@ import { Botao } from '@/components/Botao';
 import { CampoNota } from '@/components/CampoNota';
 import { Etiqueta, type TipoEtiqueta } from '@/components/Etiqueta';
 import { Accordion } from '@/components/ui/accordion';
-import { Cores, Espaco, Fonte } from '@/constants/theme';
+import { Cores, Espaco, Familia, Tipo } from '@/constants/theme';
 import {
   divergenciaDoItem,
   type NotaFormulario,
@@ -172,10 +172,10 @@ export function ItemNota({ indice, value, control, temErro, onRemover, isLast }:
 const styles = StyleSheet.create({
   resumo: { gap: Espaco.xs },
   linhaResumo: { flexDirection: 'row', alignItems: 'flex-start', gap: Espaco.md },
-  produto: { flex: 1, fontSize: Fonte.normal, fontWeight: '600', color: Cores.texto },
-  semNome: { color: Cores.alerta, fontStyle: 'italic' },
-  total: { fontSize: Fonte.normal, fontWeight: '600', color: Cores.texto, fontVariant: ['tabular-nums'] },
-  detalhe: { fontSize: Fonte.pequena, color: Cores.textoSecundario, fontVariant: ['tabular-nums'] },
+  produto: { ...Tipo.corpo, flex: 1, fontFamily: Familia.seminegrito, color: Cores.texto },
+  semNome: { color: Cores.alerta },
+  total: { ...Tipo.corpo, ...Tipo.numeros, fontFamily: Familia.seminegrito, color: Cores.texto },
+  detalhe: { ...Tipo.rotulo, ...Tipo.numeros, color: Cores.textoSecundario },
   campos: { gap: Espaco.md },
   linha: { flexDirection: 'row', gap: Espaco.md },
   coluna: { flex: 1 },

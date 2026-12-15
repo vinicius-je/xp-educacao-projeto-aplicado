@@ -28,6 +28,7 @@ import Animated, {
 import { Canvas, LinearGradient, Path, vec } from "@shopify/react-native-skia";
 import { scheduleOnRN } from "react-native-worklets";
 import { createCompoundComponent } from "@/components/ui/utils/create-compound-component";
+import { Familia } from "@/constants/theme";
 import {
   buildGridPath,
   indexForX,
@@ -649,7 +650,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     color: AXIS_COLOR,
     fontSize: 12,
-    fontWeight: "500",
+    fontFamily: Familia.media, // Adaptado: peso pela família (Inter)
   },
   yAxisText: {
     left: 0,
@@ -660,7 +661,7 @@ const styles = StyleSheet.create({
   },
   xAxisTextActive: {
     color: "#1C1C1E",
-    fontWeight: "700",
+    fontFamily: Familia.negrito, // Adaptado: peso pela família (Inter)
   },
   tooltip: {
     position: "absolute",
@@ -679,7 +680,7 @@ const styles = StyleSheet.create({
   tooltipLabel: {
     color: "#1C1C1E",
     fontSize: 15,
-    fontWeight: "600",
+    fontFamily: Familia.seminegrito, // Adaptado: peso pela família (Inter)
     marginBottom: 6,
   },
   tooltipRow: {
@@ -695,13 +696,13 @@ const styles = StyleSheet.create({
   tooltipName: {
     color: "#6E6E73",
     fontSize: 14,
-    fontWeight: "500",
+    fontFamily: Familia.media, // Adaptado: peso pela família (Inter)
     marginRight: 16,
   },
   tooltipValue: {
     color: "#1C1C1E",
     fontSize: 15,
-    fontWeight: "700",
+    fontFamily: Familia.negrito, // Adaptado: peso pela família (Inter)
     marginLeft: "auto",
   },
 });

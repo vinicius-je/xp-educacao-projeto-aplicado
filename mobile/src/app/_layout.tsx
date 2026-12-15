@@ -1,10 +1,20 @@
+import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
+import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
+import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
+import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { Toaster } from '@/components/ui/Toast';
-import { Cores, Fonte, Raio } from '@/constants/theme';
+import { Cores, Familia, Raio, Sombra, Tipo } from '@/constants/theme';
+
+// A splash fica até a Inter carregar, para o texto não trocar de fonte na frente do usuário
+void SplashScreen.preventAutoHideAsync();
 
 const CORES_TOAST = {
   card: Cores.superficie,
@@ -18,6 +28,22 @@ const CORES_TOAST = {
 };
 
 export default function Layout() {
+  // Só a regular e três pesos: cada arquivo a mais pesa no bundle
+  const [fontesProntas, erroFontes] = useFonts({
+    [Familia.regular]: Inter_400Regular,
+    [Familia.media]: Inter_500Medium,
+    [Familia.seminegrito]: Inter_600SemiBold,
+    [Familia.negrito]: Inter_700Bold,
+  });
+  // Se a fonte falhar, o app segue com a fonte do sistema em vez de travar na splash
+  const podeMostrar = fontesProntas || erroFontes !== null;
+
+  useEffect(() => {
+    if (podeMostrar) SplashScreen.hide();
+  }, [podeMostrar]);
+
+  if (!podeMostrar) return null;
+
   return (
     <GestureHandlerRootView style={styles.raiz}>
       <StatusBar style="dark" />
@@ -27,7 +53,7 @@ export default function Layout() {
           headerStyle: { backgroundColor: Cores.fundo },
           headerShadowVisible: false,
           headerTintColor: Cores.primaria,
-          headerTitleStyle: { fontWeight: '600', color: Cores.texto },
+          headerTitleStyle: { fontFamily: Familia.seminegrito, color: Cores.texto },
           contentStyle: { backgroundColor: Cores.fundo },
         }}>
         {/* Abas: Nova nota e Gastos. Processamento e revisão abrem por cima, sem a barra */}
@@ -54,15 +80,7 @@ export default function Layout() {
 
 const styles = StyleSheet.create({
   raiz: { flex: 1 },
-  // Sombra discreta: o toast só precisa se destacar do conteúdo
-  toast: {
-    borderRadius: Raio.md,
-    borderWidth: 1,
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 3,
-  },
-  tituloToast: { fontSize: Fonte.normal, fontWeight: '600' },
-  descricaoToast: { fontSize: Fonte.pequena, lineHeight: 20 },
+  toast: { borderRadius: Raio.md, borderWidth: 1, ...Sombra.flutuante },
+  tituloToast: Tipo.tituloCartao,
+  descricaoToast: Tipo.rotulo,
 });

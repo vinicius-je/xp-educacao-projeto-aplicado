@@ -6,7 +6,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { BarChart } from '@/components/ui/bar-chart';
 import { LineChart } from '@/components/ui/line-chart';
-import { Cores, CoresGrafico, Espaco, Fonte, Raio } from '@/constants/theme';
+import { Cores, CoresGrafico, Espaco, Familia, Raio, Tipo } from '@/constants/theme';
 import { formatarMoeda, formatarNumeroBR } from '@/utils/numero';
 
 const ALTURA = 200;
@@ -85,8 +85,8 @@ export function GraficoLinha({ dados, rotuloX }: { dados: Ponto[]; rotuloX: (x: 
 const styles = StyleSheet.create({
   grafico: { height: ALTURA },
   linhaComEixos: { gap: Espaco.xs },
-  eixo: { fontSize: 12, color: CoresGrafico.eixo, fontVariant: ['tabular-nums'] },
-  eixoAtivo: { color: Cores.texto, fontWeight: '700' },
+  eixo: { ...Tipo.legenda, color: CoresGrafico.eixo },
+  eixoAtivo: { color: Cores.texto, fontFamily: Familia.negrito },
   eixoX: { flexDirection: 'row', justifyContent: 'space-between' },
   dica: {
     backgroundColor: Cores.texto,
@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Espaco.sm + 2,
     paddingVertical: Espaco.xs + 2,
   },
-  textoDica: { fontSize: 12, color: Cores.divisor },
-  valorDica: { fontSize: Fonte.pequena, fontWeight: '700', color: Cores.superficie, fontVariant: ['tabular-nums'] },
-  semDados: { fontSize: Fonte.pequena, color: Cores.textoSecundario, paddingVertical: Espaco.lg },
+  textoDica: { ...Tipo.legenda, color: Cores.divisor },
+  valorDica: { ...Tipo.rotulo, ...Tipo.numeros, fontFamily: Familia.negrito, color: Cores.superficie },
+  semDados: { ...Tipo.rotulo, color: Cores.textoSecundario, paddingVertical: Espaco.lg },
 });

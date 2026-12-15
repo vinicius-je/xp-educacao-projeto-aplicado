@@ -21,6 +21,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { createCompoundComponent } from "@/components/ui/utils/create-compound-component";
+import { Familia } from "@/constants/theme";
 import { TabsContext, TabsListContext, useTabs, useTabsList } from "./context";
 import {
   TABS_DISABLED_OPACITY,
@@ -484,7 +485,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   label: {
-    fontWeight: "500",
+    fontFamily: Familia.media, // Adaptado: peso pela família (Inter)
     letterSpacing: -0.1,
   },
   panel: {

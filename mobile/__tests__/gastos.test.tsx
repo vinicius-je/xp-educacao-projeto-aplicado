@@ -105,11 +105,32 @@ it('mostra os indicadores, os gráficos e as listas do mês', async () => {
   expect(screen.getByText('R$ 10,25')).toBeOnTheScreen();
   expect(screen.getByText('18,0% do valor bruto')).toBeOnTheScreen(); // 4,50 / (20,50 + 4,50)
   expect(screen.getByLabelText(/^Gasto por mês, de outubro de 2026 a novembro de 2026/)).toBeOnTheScreen();
+
+  await fireEvent.press(screen.getByRole('button', { name: 'Ver detalhes' }));
+
   expect(screen.getByText('outubro de 2026 até o dia 3: R$ 16,40')).toBeOnTheScreen();
   expect(screen.getByLabelText('1º, BISC CHOC: R$ 11,50 em 2 compras')).toBeOnTheScreen();
   expect(screen.getByLabelText(/^LEITE INTEGRAL 1L \(UN\): de R\$ 4,00 em 01\/11 para R\$ 5,00/)).toBeOnTheScreen();
 
   expect(buscarResumo).toHaveBeenCalledWith(periodoDoFiltro('mes'), expect.anything());
+});
+
+it('abre a tela enxuta: acumulado, produtos e preços ficam em "Ver detalhes"', async () => {
+  await render(<GastosScreen />);
+  const detalhes = await screen.findByRole('button', { name: 'Ver detalhes' });
+
+  expect(detalhes).toBeCollapsed();
+  expect(screen.queryByText('Produtos com mais gasto')).toBeNull();
+  expect(screen.queryByText('Preços que mudaram')).toBeNull();
+
+  await fireEvent.press(detalhes);
+  expect(screen.getByText('Produtos com mais gasto')).toBeOnTheScreen();
+  expect(screen.getByText('Preços que mudaram')).toBeOnTheScreen();
+
+  const ocultar = screen.getByRole('button', { name: 'Ocultar detalhes' });
+  expect(ocultar).toBeExpanded();
+  await fireEvent.press(ocultar);
+  expect(screen.queryByText('Produtos com mais gasto')).toBeNull();
 });
 
 it('mostra os dados do gráfico em tabela', async () => {

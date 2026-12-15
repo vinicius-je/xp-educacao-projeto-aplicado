@@ -2,7 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { type ComponentRef, type Ref, useState } from 'react';
 import { StyleSheet, Text, TextInput, type TextInputProps, View, type ViewStyle } from 'react-native';
 
-import { ALTURA_TOQUE, Cores, Espaco, Fonte, Raio } from '@/constants/theme';
+import { ALTURA_TOQUE, Cores, Espaco, Familia, Raio, Tipo } from '@/constants/theme';
 import type { OrigemCampo } from '@/nota/formulario';
 
 export type CampoTextoProps = Omit<TextInputProps, 'style'> & {
@@ -63,22 +63,25 @@ export function CampoTexto({ rotulo, erro, origem = 'extraido', estilo, ref, onF
 }
 
 const styles = StyleSheet.create({
-  container: { gap: Espaco.xs + 2 },
-  rotulo: { fontSize: Fonte.pequena, color: Cores.textoSecundario, fontWeight: '500' },
+  container: { gap: Espaco.sm },
+  rotulo: { ...Tipo.rotulo, fontFamily: Familia.media, color: Cores.textoSecundario },
   input: {
     minHeight: ALTURA_TOQUE,
     borderWidth: 1,
     borderColor: Cores.bordaCampo,
     borderRadius: Raio.sm,
     paddingHorizontal: Espaco.md,
-    fontSize: Fonte.normal,
+    ...Tipo.corpo,
+    // Sem lineHeight no campo: no Android ele desalinha o texto digitado
+    lineHeight: undefined,
     color: Cores.texto,
     backgroundColor: Cores.superficie,
   },
   inputAusente: { borderColor: Cores.bordaAlerta, backgroundColor: Cores.fundoAlerta },
-  inputFocado: { borderColor: Cores.primaria },
-  inputErro: { borderColor: Cores.perigo },
+  // Foco: contorno verde mais grosso, visível sem depender só da cor
+  inputFocado: { borderColor: Cores.primaria, borderWidth: 2, paddingHorizontal: Espaco.md - 1 },
+  inputErro: { borderColor: Cores.perigo, borderWidth: 2, paddingHorizontal: Espaco.md - 1 },
   mensagem: { flexDirection: 'row', gap: Espaco.xs + 2 },
   icone: { marginTop: 3 },
-  textoMensagem: { flex: 1, fontSize: Fonte.pequena, lineHeight: 20 },
+  textoMensagem: { ...Tipo.rotulo, flex: 1 },
 });

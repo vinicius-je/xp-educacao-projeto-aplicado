@@ -1,5 +1,6 @@
 import { createContext, useContext } from "react";
 import { StyleSheet } from "react-native";
+import { Familia } from "@/constants/theme";
 
 import { TOAST_RADIUS } from "./toast.constants";
 import type { TToastColors, TToastType } from "./Toast.types";
@@ -86,13 +87,13 @@ function createToastStyles(colors: TToastColors) {
     title: {
       color: colors.foreground,
       fontSize: 14,
-      fontWeight: "700",
+      fontFamily: Familia.negrito, // Adaptado: peso pela família (Inter)
       lineHeight: 19,
     },
     description: {
       color: colors.mutedForeground,
       fontSize: 13,
-      fontWeight: "500",
+      fontFamily: Familia.media, // Adaptado: peso pela família (Inter)
       lineHeight: 18,
     },
     actions: {
@@ -111,7 +112,7 @@ function createToastStyles(colors: TToastColors) {
     actionLabel: {
       color: colors.card,
       fontSize: 13,
-      fontWeight: "700",
+      fontFamily: Familia.negrito, // Adaptado: peso pela família (Inter)
     },
     cancelButton: {
       minHeight: 44, // Adaptado: área de toque mínima
@@ -124,7 +125,7 @@ function createToastStyles(colors: TToastColors) {
     cancelLabel: {
       color: colors.foreground,
       fontSize: 13,
-      fontWeight: "500",
+      fontFamily: Familia.media, // Adaptado: peso pela família (Inter)
     },
     closeButton: {
       width: 22,
@@ -150,7 +151,7 @@ function createToastStyles(colors: TToastColors) {
     },
     swipeActionLabel: {
       fontSize: 12,
-      fontWeight: "600",
+      fontFamily: Familia.seminegrito, // Adaptado: peso pela família (Inter)
       letterSpacing: 0.1,
     },
   });
