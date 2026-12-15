@@ -1,7 +1,7 @@
 {
   "name": "notas-fiscais-mobile",
   "version": "1.0.0",
-  "main": "expo-router/entry",
+  "main": "./index",
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
     "@hookform/resolvers": "^7.0.1",
@@ -45,6 +45,7 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
+    "postinstall": "setup-skia-web public",
     "start": "expo start",
     "android": "expo start --android",
     "lint": "expo lint",

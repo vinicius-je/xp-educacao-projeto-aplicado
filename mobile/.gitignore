@@ -21,6 +21,9 @@ expo-env.d.ts
 # Metro
 .metro-health-check*
 
+# Skia web: copiado de node_modules pelo postinstall (setup-skia-web)
+/public/canvaskit.wasm
+
 # debug
 npm-debug.*
 yarn-debug.*

@@ -30,6 +30,9 @@ puxar a tela para baixo.
 ## Estrutura
 
 ```
+index.js               # entrada no Android/iOS: só importa expo-router/entry
+index.web.js           # entrada no web: carrega o CanvasKit (Skia) antes das rotas
+public/canvaskit.wasm  # copiado pelo postinstall (setup-skia-web), não versionado
 src/
   app/                 # rotas (Expo Router): cada arquivo é uma tela
     _layout.tsx        # Stack raiz, cabeçalhos e Toaster
@@ -63,6 +66,10 @@ __tests__/             # Jest + Testing Library
 
 - **Expo Go**: só bibliotecas incluídas no Expo Go, sem build nativo. Scanner de documento e
   leitura do QR Code da NFC-e exigiriam uma *development build*.
+- **Skia no web**: o Skia lê o CanvasKit (WASM) assim que é importado, e as rotas com
+  gráficos o importam. Por isso `index.web.js` espera o `LoadSkiaWeb()` e só então carrega as
+  rotas. O navegador chama a API de outra origem (`localhost:8081`), que precisa estar em
+  `CORS_ORIGINS` no `.env` da raiz.
 - **Números como texto no formulário**: o usuário digita `5,98`; a conversão para número
   acontece só no envio (`paraPayload`).
 - **Tipos da API gerados do OpenAPI**: mudou `src/schemas.py`? Rode `npm run gen:api` com a
