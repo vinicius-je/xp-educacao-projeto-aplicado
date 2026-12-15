@@ -35,11 +35,11 @@ index.web.js           # entrada no web: carrega o CanvasKit (Skia) antes das ro
 public/canvaskit.wasm  # copiado pelo postinstall (setup-skia-web), não versionado
 src/
   app/                 # rotas (Expo Router): cada arquivo é uma tela
-    _layout.tsx        # Stack raiz, cabeçalhos e Toaster
+    _layout.tsx        # Stack raiz, fonte Inter (splash até carregar), cabeçalhos e Toaster
     (tabs)/
       _layout.tsx      # abas Nova nota | Gastos
       index.tsx        # Nova nota: câmera/galeria e prévia
-      gastos.tsx       # dashboard: indicadores, gráficos e listas
+      gastos.tsx       # dashboard: indicadores e gráfico mensal; o resto em "Ver detalhes"
     processando.tsx    # animação + chamada a POST /notas (cancelável)
     revisao.tsx        # foto original, campos agrupados, itens em accordion + Confirmar e salvar
   api/
@@ -53,12 +53,13 @@ src/
     store.ts           # estado entre telas (zustand): foto e nota extraída
   dashboard/
     periodo.ts         # filtros de período e formatação de datas/meses
+    variacao.ts        # variação contra o período anterior (texto, leitura, alta/queda)
     useDashboard.ts    # busca em paralelo, recarga ao focar a aba, estados de carga/erro
-  components/          # componentes do app (Botao, CampoNota, ItemNota, VisualizadorFoto...)
-    dashboard/         # CartaoIndicador, PainelGrafico (gráfico/tabela), Graficos, Listas, esqueleto
+  components/          # componentes do app (ver "Componentes do app" abaixo)
+    dashboard/         # CartaoIndicador, SeloVariacao, PainelGrafico, Graficos, GraficosGastos, Listas, esqueleto
     ui/                # componentes da Reacticx copiados pela CLI e adaptados (ver abaixo)
   utils/               # números no formato brasileiro, preparo da imagem
-  constants/theme.ts   # sistema de design: cores, espaçamentos, fontes, raios, durações
+  constants/theme.ts   # sistema de design: cores, tipografia, espaçamentos, raios, sombras, durações
 __tests__/             # Jest + Testing Library
 ```
 
@@ -99,6 +100,7 @@ adaptado às regras de design (sem blur, sombras fortes ou efeitos elásticos; t
 | Confirmação "Nota salva" e "Desfazer" ao remover item | Reacticx `Toast` (via `notificar`) | Usado. Cores do tema, sombra discreta, leitura por leitor de tela, botões com 44 pt; tipo do gesto ajustado ao gesture-handler 3 |
 | Foto ampliada | — | Nativo: `Modal` + gestos do gesture-handler. `dialog` e `tray` da Reacticx entram com mola/blur e não têm zoom |
 | Botões e campos | — | Nativo (`Botao`, `CampoTexto`): já cobrem estados de pressionado, desabilitado e carregando |
+| Seção "Ver detalhes" do dashboard | — | Próprio (`SecaoRecolhivel`): um botão só, com estado `expanded`; o `accordion` desenha divisores de lista |
 | Fora | `floating-sheet` | Depende de `@lodev09/react-native-true-sheet`, que não roda no Expo Go |
 
 Dependências das peças usadas, todas incluídas no Expo Go: `@expo/vector-icons`,
@@ -108,15 +110,42 @@ Dependências das peças usadas, todas incluídas no Expo Go: `@expo/vector-icon
 Todo gráfico fica dentro de `PainelGrafico`: o leitor de tela lê um resumo em texto no lugar do
 desenho, e o botão **Tabela** mostra os mesmos dados em linhas.
 
-## Paleta
+## Componentes do app
 
-Base: `#563F2D` (primária) · `#0D0D0D` (texto) · `#F2F2F2` (fundo) · `#B72818` (erro, alta de
-gasto) · `#AEC262` (queda de gasto) · `#9E917A` (comparação nos gráficos). Os demais tons de
-`constants/theme.ts` complementam a base para manter contraste de 4,5:1 no texto.
+Telas só orquestram estado e navegação; a aparência fica nos componentes e as regras em
+`src/dashboard` e `src/nota`. Variantes e tipos são mapas (`ESTILO_VARIANTE` no `Botao`,
+`ESTILO` na `Etiqueta`): estender é acrescentar uma entrada.
 
-- `#AEC262` tem contraste baixo sobre o fundo: só aparece como fundo de selo, com texto escuro.
-- `#9E917A` só aparece em gráfico, sobre cartão branco (3,1:1) e com legenda.
+| Componente | Para quê |
+|------------|----------|
+| `Cartao` | Superfície padrão (padding 16, raio 12, borda e sombra discreta), com título, descrição e ação opcionais. `destaque` usa o verde claro |
+| `CabecalhoTela` | Título da tela (26) e subtítulo |
+| `BarraAcoes` | Rodapé fixo com as ações da tela, ao alcance do polegar |
+| `EstadoVazio` | Ícone, título, mensagem e próximo passo quando não há conteúdo |
+| `SecaoRecolhivel` | Botão "Ver detalhes" / "Ocultar detalhes"; fechado, o conteúdo não é montado |
+| `Botao` | Primária (uma por tela), secundária, perigo e texto; pressionado, desabilitado e carregando |
+| `Etiqueta` | O único selo do app: info, alerta, erro, sucesso e neutro, sempre com texto (e ícone quando ajuda) |
+| `Aviso` | Mensagem de estado (erro, alerta, sucesso, info) |
+| `CampoTexto` / `CampoNota` | Campo com estados ausente, editado, focado (contorno de 2 px) e erro |
+
+## Paleta e tipografia
+
+"Fresh & Modern": `#16A36A` (principal) · `#DDF5E7` (secundária) · `#F7FAF7` (fundo) ·
+`#26352D` (texto) · `#FFB547` (acento) · `#E8EFEB` (bordas) · `#B72818` (erro, alta de gasto).
+Os pares de `constants/theme.ts` foram conferidos: texto com 4,5:1 ou mais, ícones, contornos
+de campo e séries de gráfico com 3:1 ou mais.
+
+- `#16A36A` tem 3,2:1 sobre branco: só em ícone ativo, série de gráfico e progresso, nunca em
+  texto. Botões e textos verdes usam `#0E7C50` (5,2:1 com branco).
+- `#FFB547` só como fundo ou contorno, com texto escuro por cima (7,3:1). O texto de alerta é
+  `#8A5300`.
 - Variação de gasto sempre com seta e sinal (`+25,0%`), nunca só pela cor.
+- Fonte Inter em quatro pesos (400, 500, 600, 700), carregada com `useFonts`. No Android cada
+  peso é um arquivo: use `Familia.*` ou os presets `Tipo.*`, nunca `fontWeight`.
+- Escala: título de tela 26 · seção 18 · cartão 16 · corpo 16 · rótulo 14 · auxiliar 13 ·
+  valor 20 · valor principal 32 (números tabulares).
+- Espaço em múltiplos de 4: 16 dentro dos cartões, 24 entre seções, 8 entre itens ligados;
+  área de toque de 48.
 
 ## Comandos
 
