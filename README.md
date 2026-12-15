@@ -52,6 +52,9 @@ LLM_TIMEOUT=180
 # Rede da API no Docker: 127.0.0.1 = só esta máquina; 0.0.0.0 = rede local (app no celular)
 API_BIND_HOST=127.0.0.1
 
+# Origens do navegador liberadas no CORS (app no Expo web), separadas por vírgula
+CORS_ORIGINS=http://localhost:8081,http://127.0.0.1:8081
+
 # Upload e armazenamento
 MAX_UPLOAD_MB=10
 MAX_IMAGE_PIXELS=40000000
@@ -294,6 +297,7 @@ definidos pelo `docker-compose.yml`.
 | `MAX_IMAGE_PIXELS`  | `40000000`                | Resolução máxima aceita (largura × altura)       |
 | `STORAGE_DIR`       | `storage/notas`           | Pasta das fotos originais                        |
 | `API_BIND_HOST`     | `127.0.0.1`               | Interface da porta da API no Docker (`0.0.0.0` = rede local) |
+| `CORS_ORIGINS`      | `http://localhost:8081,http://127.0.0.1:8081` | Origens do navegador liberadas (Expo web), separadas por vírgula. Sem `*`: a API não tem autenticação |
 
 ---
 

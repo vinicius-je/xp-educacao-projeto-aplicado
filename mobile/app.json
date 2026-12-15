@@ -40,7 +40,9 @@
           "photosPermission": "Permita o acesso às fotos para escolher a imagem do cupom fiscal.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-image",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,
