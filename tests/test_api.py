@@ -58,6 +58,31 @@ def _process_nota_retorna(monkeypatch, resultado=None, erro=None):
     monkeypatch.setattr(api, 'process_nota', fake)
 
 
+def _preflight(client, origem):
+    return client.options(
+        '/notas/confirmar',
+        headers={
+            'Origin': origem,
+            'Access-Control-Request-Method': 'POST',
+            'Access-Control-Request-Headers': 'Content-Type',
+        },
+    )
+
+
+def test_cors_libera_origem_configurada(client):
+    origem = config.CORS_ORIGINS[0]
+    resposta = _preflight(client, origem)
+
+    assert resposta.status_code == 200
+    assert resposta.headers['access-control-allow-origin'] == origem
+
+
+def test_cors_bloqueia_origem_desconhecida(client):
+    resposta = _preflight(client, 'http://site-desconhecido.example')
+
+    assert 'access-control-allow-origin' not in resposta.headers
+
+
 def test_tipo_nao_suportado(client):
     assert _upload(client, content_type='text/plain').status_code == 415
 

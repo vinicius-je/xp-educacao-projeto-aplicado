@@ -15,6 +15,7 @@ services:
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-10}
       MAX_IMAGE_PIXELS: ${MAX_IMAGE_PIXELS:-40000000}
       STORAGE_DIR: /app/storage/notas
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8081,http://127.0.0.1:8081}
     ports:
       # API_BIND_HOST=0.0.0.0 expõe na rede local (app no celular); padrão só nesta máquina
       - "${API_BIND_HOST:-127.0.0.1}:8000:8000"

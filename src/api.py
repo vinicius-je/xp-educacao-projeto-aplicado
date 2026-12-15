@@ -1,5 +1,6 @@
 from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
@@ -35,6 +36,12 @@ ALLOWED_TYPES = {
 }
 
 app = FastAPI(title='API Notas Fiscais')
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=config.CORS_ORIGINS,
+    allow_methods=['GET', 'POST'],
+    allow_headers=['Content-Type'],
+)
 app.include_router(dashboard_router)
 
 

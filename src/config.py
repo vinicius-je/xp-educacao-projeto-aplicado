@@ -23,3 +23,10 @@ MAX_IMAGE_PIXELS = int(os.getenv('MAX_IMAGE_PIXELS', '40000000'))
 
 # Caminho relativo é resolvido a partir da raiz do projeto
 STORAGE_DIR = BASE_DIR / os.getenv('STORAGE_DIR', 'storage/notas')
+
+# Origens do navegador liberadas (app no Expo web). Sem "*": a API não tem autenticação
+CORS_ORIGINS = [
+    origem.strip()
+    for origem in os.getenv('CORS_ORIGINS', 'http://localhost:8081,http://127.0.0.1:8081').split(',')
+    if origem.strip()
+]
