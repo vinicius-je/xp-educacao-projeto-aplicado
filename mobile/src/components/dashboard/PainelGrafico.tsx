@@ -2,7 +2,8 @@ import { type ReactNode, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Botao } from '@/components/Botao';
-import { Cores, Espaco, Fonte, Raio } from '@/constants/theme';
+import { Cartao } from '@/components/Cartao';
+import { Cores, Espaco, Familia, Tipo } from '@/constants/theme';
 
 export type LinhaTabela = { rotulo: string; valor: string };
 
@@ -21,14 +22,10 @@ export function PainelGrafico({ titulo, descricao, resumo, tabela, children }: P
   const [verTabela, setVerTabela] = useState(false);
 
   return (
-    <View style={styles.cartao}>
-      <View style={styles.cabecalho}>
-        <View style={styles.titulos}>
-          <Text style={styles.titulo} accessibilityRole="header">
-            {titulo}
-          </Text>
-          {descricao ? <Text style={styles.descricao}>{descricao}</Text> : null}
-        </View>
+    <Cartao
+      titulo={titulo}
+      descricao={descricao}
+      acao={
         <Botao
           titulo={verTabela ? 'Gráfico' : 'Tabela'}
           icone={verTabela ? 'bar-chart-2' : 'list'}
@@ -36,8 +33,7 @@ export function PainelGrafico({ titulo, descricao, resumo, tabela, children }: P
           rotuloAcessivel={verTabela ? `Ver ${titulo} em gráfico` : `Ver ${titulo} em tabela`}
           onPress={() => setVerTabela((v) => !v)}
         />
-      </View>
-
+      }>
       {verTabela ? (
         <View>
           {tabela.map((linha, indice) => (
@@ -56,25 +52,13 @@ export function PainelGrafico({ titulo, descricao, resumo, tabela, children }: P
           {children}
         </View>
       )}
-    </View>
+    </Cartao>
   );
 }
 
 const styles = StyleSheet.create({
-  cartao: {
-    gap: Espaco.sm,
-    padding: Espaco.md,
-    backgroundColor: Cores.superficie,
-    borderRadius: Raio.md,
-    borderWidth: 1,
-    borderColor: Cores.borda,
-  },
-  cabecalho: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: Espaco.sm },
-  titulos: { flex: 1, gap: 2, paddingTop: Espaco.sm },
-  titulo: { fontSize: Fonte.normal, fontWeight: '600', color: Cores.texto },
-  descricao: { fontSize: Fonte.pequena, color: Cores.textoSecundario },
-  linha: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Espaco.sm + 2 },
-  linhaComDivisor: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: Cores.borda },
-  celula: { fontSize: Fonte.pequena + 1, color: Cores.texto },
-  valor: { fontWeight: '600', fontVariant: ['tabular-nums'] },
+  linha: { flexDirection: 'row', justifyContent: 'space-between', gap: Espaco.md, paddingVertical: Espaco.sm + Espaco.xs },
+  linhaComDivisor: { borderTopWidth: 1, borderTopColor: Cores.borda },
+  celula: { ...Tipo.rotulo, color: Cores.texto },
+  valor: { ...Tipo.numeros, fontFamily: Familia.seminegrito },
 });

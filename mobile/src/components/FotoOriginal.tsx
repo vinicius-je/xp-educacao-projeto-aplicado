@@ -2,7 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Cores, Espaco, Fonte, Raio } from '@/constants/theme';
+import { Cores, Espaco, Raio, Sombra, Tipo } from '@/constants/theme';
 
 type Props = {
   uri: string;
@@ -39,10 +39,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Cores.borda,
     borderRadius: Raio.md,
+    ...Sombra.cartao,
   },
-  pressionado: { backgroundColor: Cores.fundo },
+  pressionado: { backgroundColor: Cores.fundoPrimaria },
   miniatura: { width: 56, height: 72, borderRadius: Raio.sm, backgroundColor: Cores.borda },
   texto: { flex: 1, gap: 2 },
-  titulo: { fontSize: Fonte.normal, fontWeight: '600', color: Cores.texto },
-  dica: { fontSize: Fonte.pequena, color: Cores.textoSecundario },
+  titulo: { ...Tipo.tituloCartao, color: Cores.texto },
+  dica: { ...Tipo.rotulo, color: Cores.textoSecundario },
 });

@@ -27,8 +27,6 @@ export const Cores = {
   primaria: '#0E7C50',
   /** Botão primário pressionado e texto verde sobre `fundoPrimaria`. */
   primariaEscura: '#0A6140',
-  /** @deprecated Temporário: use `primariaEscura`. */
-  primariaPressionada: '#0A6140',
   textoPrimaria: '#FFFFFF',
   /** Verde claro (secundária): cartão de destaque, selos e realces. */
   fundoPrimaria: '#DDF5E7',
@@ -36,8 +34,6 @@ export const Cores = {
   destaque: '#16A36A',
   /** Âmbar: só como fundo ou contorno, com `texto` por cima. */
   acento: '#FFB547',
-  /** @deprecated Temporário: use `fundoPrimaria`. */
-  destaquePositivo: '#DDF5E7',
 
   perigo: '#B72818',
   fundoPerigo: '#FBE7E4',

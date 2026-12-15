@@ -12,7 +12,7 @@ import {
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ALTURA_TOQUE, Cores, Duracao, Espaco, Fonte, Raio } from '@/constants/theme';
+import { ALTURA_TOQUE, Cores, Duracao, Espaco, Raio, Tipo } from '@/constants/theme';
 
 const ESCALA_MAXIMA = 5;
 const ESCALA_DUPLO_TOQUE = 2.5;
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Espaco.tela,
     paddingVertical: Espaco.sm,
   },
-  titulo: { fontSize: Fonte.media, fontWeight: '600', color: Cores.textoSobreFoto },
+  titulo: { ...Tipo.tituloSecao, color: Cores.textoSobreFoto },
   fechar: {
     minHeight: ALTURA_TOQUE,
     flexDirection: 'row',
@@ -179,10 +179,10 @@ const styles = StyleSheet.create({
     backgroundColor: Cores.botaoSobreFoto,
   },
   fecharPressionado: { backgroundColor: Cores.botaoSobreFotoPressionado },
-  textoFechar: { fontSize: Fonte.normal, fontWeight: '600', color: Cores.textoSobreFoto },
+  textoFechar: { ...Tipo.botao, color: Cores.textoSobreFoto },
   area: { flex: 1, overflow: 'hidden' },
   dica: {
-    fontSize: Fonte.pequena,
+    ...Tipo.rotulo,
     color: Cores.textoSobreFoto,
     opacity: 0.8,
     textAlign: 'center',

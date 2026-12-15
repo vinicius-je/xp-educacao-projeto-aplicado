@@ -1,4 +1,4 @@
-import { descreverVariacao } from '@/components/dashboard/CartaoIndicador';
+import { descreverVariacao } from '@/dashboard/variacao';
 import { formatarEixoMoeda } from '@/components/dashboard/Graficos';
 import { dataCurta, dataISO, mesCurto, mesPorExtenso, periodoDoFiltro } from '@/dashboard/periodo';
 
@@ -40,16 +40,16 @@ it('eixo em reais sem centavos', () => {
 });
 
 describe('descreverVariacao', () => {
-  it('gasto maior: vermelho, seta para cima e sinal de mais', () => {
-    expect(descreverVariacao(25)).toMatchObject({ texto: '+25,0%', leitura: '25,0% a mais', icone: 'arrow-up-right' });
+  it('gasto maior: alta, com sinal de mais', () => {
+    expect(descreverVariacao(25)).toEqual({ texto: '+25,0%', leitura: '25,0% a mais', sentido: 'alta' });
   });
 
-  it('gasto menor: seta para baixo e sinal de menos', () => {
-    expect(descreverVariacao(-12.5)).toMatchObject({ texto: '−12,5%', leitura: '12,5% a menos', icone: 'arrow-down-right' });
+  it('gasto menor: queda, com sinal de menos', () => {
+    expect(descreverVariacao(-12.5)).toEqual({ texto: '−12,5%', leitura: '12,5% a menos', sentido: 'queda' });
   });
 
   it('sem período anterior para comparar', () => {
-    expect(descreverVariacao(null).texto).toBe('Sem comparação');
-    expect(descreverVariacao(0).texto).toBe('Igual');
+    expect(descreverVariacao(null)).toMatchObject({ texto: 'Sem comparação', sentido: 'neutro' });
+    expect(descreverVariacao(0)).toMatchObject({ texto: 'Igual', sentido: 'neutro' });
   });
 });

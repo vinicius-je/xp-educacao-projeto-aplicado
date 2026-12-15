@@ -1,9 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { ProdutoRanking, VariacaoPreco } from '@/api/dashboard';
-import { descreverVariacao } from '@/components/dashboard/CartaoIndicador';
-import { Cores, CoresGrafico, Espaco, Fonte, Raio } from '@/constants/theme';
+import { SeloVariacao } from '@/components/dashboard/SeloVariacao';
+import { Cores, CoresGrafico, Espaco, Familia, Raio, Tipo } from '@/constants/theme';
 import { dataCurta } from '@/dashboard/periodo';
+import { descreverVariacao } from '@/dashboard/variacao';
 import { formatarMoeda } from '@/utils/numero';
 
 function SemItens({ texto }: { texto: string }) {
@@ -44,7 +45,7 @@ export function ListaProdutos({ produtos }: { produtos: ProdutoRanking[] }) {
   );
 }
 
-/** Primeiro x último preço no período; alta em vermelho com seta, queda em verde com seta. */
+/** Primeiro x último preço no período, com o selo de variação (seta e sinal, além da cor). */
 export function ListaVariacaoPrecos({ variacoes }: { variacoes: VariacaoPreco[] }) {
   if (variacoes.length === 0) {
     return <SemItens texto="Ainda não há produto comprado mais de uma vez no período." />;
@@ -53,23 +54,21 @@ export function ListaVariacaoPrecos({ variacoes }: { variacoes: VariacaoPreco[] 
   return (
     <View>
       {variacoes.map((v, indice) => {
-        const selo = descreverVariacao(v.variacao_pct ?? null);
+        const variacao = descreverVariacao(v.variacao_pct ?? null);
         const unidade = v.unidade ? ` (${v.unidade})` : '';
         const precos = `${formatarMoeda(v.preco_inicial)} → ${formatarMoeda(v.preco_atual)}`;
         return (
           <View
             key={`${v.produto_id}-${v.unidade ?? ''}`}
             accessible
-            accessibilityLabel={`${v.nome}${unidade}: de ${formatarMoeda(v.preco_inicial)} em ${dataCurta(v.data_inicial)} para ${formatarMoeda(v.preco_atual)} em ${dataCurta(v.data_atual)}, ${selo.leitura}`}
+            accessibilityLabel={`${v.nome}${unidade}: de ${formatarMoeda(v.preco_inicial)} em ${dataCurta(v.data_inicial)} para ${formatarMoeda(v.preco_atual)} em ${dataCurta(v.data_atual)}, ${variacao.leitura}`}
             style={[styles.item, indice > 0 && styles.itemComDivisor]}>
             <View style={styles.linha}>
               <Text style={styles.nome} numberOfLines={2}>
                 {v.nome}
                 {unidade}
               </Text>
-              <View style={[styles.selo, { backgroundColor: selo.fundo }]}>
-                <Text style={[styles.textoSelo, { color: selo.cor }]}>{selo.texto}</Text>
-              </View>
+              <SeloVariacao variacao={variacao} />
             </View>
             <Text style={styles.detalhe}>
               {precos} · {dataCurta(v.data_inicial)} a {dataCurta(v.data_atual)}
@@ -82,15 +81,13 @@ export function ListaVariacaoPrecos({ variacoes }: { variacoes: VariacaoPreco[] 
 }
 
 const styles = StyleSheet.create({
-  vazio: { fontSize: Fonte.pequena, color: Cores.textoSecundario, paddingVertical: Espaco.sm },
-  item: { gap: Espaco.xs + 2, paddingVertical: Espaco.sm + Espaco.xs },
-  itemComDivisor: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: Cores.borda },
+  vazio: { ...Tipo.rotulo, color: Cores.textoSecundario, paddingVertical: Espaco.sm },
+  item: { gap: Espaco.sm, paddingVertical: Espaco.sm + Espaco.xs },
+  itemComDivisor: { borderTopWidth: 1, borderTopColor: Cores.borda },
   linha: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: Espaco.md },
-  nome: { flex: 1, fontSize: Fonte.pequena + 1, fontWeight: '600', color: Cores.texto },
-  valor: { fontSize: Fonte.pequena + 1, fontWeight: '700', color: Cores.texto, fontVariant: ['tabular-nums'] },
-  trilho: { height: 6, borderRadius: Raio.pilula, backgroundColor: CoresGrafico.grade, overflow: 'hidden' },
+  nome: { ...Tipo.corpo, flex: 1, fontFamily: Familia.seminegrito, color: Cores.texto },
+  valor: { ...Tipo.corpo, ...Tipo.numeros, fontFamily: Familia.seminegrito, color: Cores.texto },
+  trilho: { height: 8, borderRadius: Raio.pilula, backgroundColor: CoresGrafico.grade, overflow: 'hidden' },
   barra: { height: '100%', borderRadius: Raio.pilula, backgroundColor: CoresGrafico.serie },
-  detalhe: { fontSize: Fonte.pequena - 1, color: Cores.textoSecundario, fontVariant: ['tabular-nums'] },
-  selo: { paddingHorizontal: Espaco.sm, paddingVertical: 2, borderRadius: Raio.pilula },
-  textoSelo: { fontSize: Fonte.pequena - 1, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  detalhe: { ...Tipo.auxiliar, ...Tipo.numeros, color: Cores.textoSecundario },
 });

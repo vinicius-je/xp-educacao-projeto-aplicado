@@ -22,15 +22,15 @@ export function EsqueletoDashboard() {
       accessibilityRole="progressbar"
       accessibilityLabel="Carregando os gastos"
       style={styles.container}>
+      {/* Mesma forma do painel: total, três indicadores, gráfico mensal e "Ver detalhes" */}
       <Bloco estilo={styles.cartaoGrande} />
       <View style={styles.grade}>
         <Bloco estilo={styles.cartao} />
         <Bloco estilo={styles.cartao} />
         <Bloco estilo={styles.cartao} />
-        <Bloco estilo={styles.cartao} />
       </View>
       <Bloco estilo={styles.grafico} />
-      <Bloco estilo={styles.grafico} />
+      <Bloco estilo={styles.detalhes} />
     </View>
   );
 }
@@ -38,8 +38,9 @@ export function EsqueletoDashboard() {
 const styles = StyleSheet.create({
   container: { gap: Espaco.md },
   bloco: { borderRadius: Raio.md, backgroundColor: CoresGrafico.esqueleto },
-  cartaoGrande: { height: 132 },
+  cartaoGrande: { height: 156 },
   grade: { flexDirection: 'row', flexWrap: 'wrap', gap: Espaco.md },
   cartao: { height: 88, flexGrow: 1, flexBasis: '45%' },
-  grafico: { height: 260 },
+  grafico: { height: 300 },
+  detalhes: { height: 64 },
 });

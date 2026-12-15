@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Cores, Espaco, Fonte, Raio } from '@/constants/theme';
+import { Cartao } from '@/components/Cartao';
+import { Cores, Espaco, Tipo } from '@/constants/theme';
 
 type Props = {
   titulo: string;
@@ -21,7 +22,7 @@ export function Secao({ titulo, descricao, cartao = false, children }: Props) {
         </Text>
         {descricao ? <Text style={styles.descricao}>{descricao}</Text> : null}
       </View>
-      {cartao ? <View style={styles.cartao}>{children}</View> : children}
+      {cartao ? <Cartao estilo={styles.cartao}>{children}</Cartao> : children}
     </View>
   );
 }
@@ -29,14 +30,7 @@ export function Secao({ titulo, descricao, cartao = false, children }: Props) {
 const styles = StyleSheet.create({
   secao: { gap: Espaco.sm + Espaco.xs },
   cabecalho: { gap: 2 },
-  titulo: { fontSize: Fonte.media, fontWeight: '600', color: Cores.texto },
-  descricao: { fontSize: Fonte.pequena, color: Cores.textoSecundario },
-  cartao: {
-    backgroundColor: Cores.superficie,
-    borderRadius: Raio.md,
-    borderWidth: 1,
-    borderColor: Cores.borda,
-    padding: Espaco.md,
-    gap: Espaco.md,
-  },
+  titulo: { ...Tipo.tituloSecao, color: Cores.texto },
+  descricao: { ...Tipo.rotulo, color: Cores.textoSecundario },
+  cartao: { gap: Espaco.md },
 });
