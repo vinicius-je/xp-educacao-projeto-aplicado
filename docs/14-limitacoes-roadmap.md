@@ -7,7 +7,7 @@ fontes:
   - src/
   - mobile/src/
   - OCR_PARAMETROS.md
-  - README.md
+  - GUIA_EXECUCAO.md
 ---
 
 # Limitações e roadmap

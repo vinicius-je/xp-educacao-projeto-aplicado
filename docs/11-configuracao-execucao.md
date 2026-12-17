@@ -4,7 +4,7 @@ descricao: Variáveis de ambiente, como subir a stack com Docker (com ou sem GPU
 tags: [configuracao, execucao, docker, env, instalacao, desenvolvimento, troubleshooting]
 atualizado: 2026-12-14
 fontes:
-  - README.md
+  - GUIA_EXECUCAO.md
   - .env.example
   - docker-compose.yml
   - docker-compose.gpu.yml

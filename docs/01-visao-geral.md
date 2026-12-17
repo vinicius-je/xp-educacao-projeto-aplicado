@@ -4,7 +4,7 @@ descricao: Problema, origem, justificativas, solução proposta e escopo do app 
 tags: [visao-geral, problema, justificativa, proposta, escopo, negocio]
 atualizado: 2026-12-14
 fontes:
-  - README.md
+  - GUIA_EXECUCAO.md
   - mobile/README.md
 ---
 

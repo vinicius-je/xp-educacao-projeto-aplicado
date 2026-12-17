@@ -1,5 +1,5 @@
 -- Esquema completo do banco. Roda automaticamente só quando o volume do Postgres é criado.
--- Mudou este arquivo? Recrie o banco (ver "Recriar o banco" no README.md).
+-- Mudou este arquivo? Recrie o banco (ver "Recriar o banco" no GUIA_EXECUCAO.md).
 
 CREATE TABLE produtos (
     id SERIAL PRIMARY KEY,

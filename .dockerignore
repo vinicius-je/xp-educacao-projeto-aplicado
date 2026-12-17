@@ -14,3 +14,5 @@ docker
 # Imagens de notas fiscais (dados sensíveis) não entram na imagem
 src/images
 *.md
+# Entrega do Projeto Aplicado (relatório PDF de 15 MB)
+projeto-aplicado
