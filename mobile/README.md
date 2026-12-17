@@ -1,7 +1,7 @@
 # App mobile — Notas Fiscais
 
 Cliente React Native + TypeScript (Expo SDK 58, Expo Router) da API de notas fiscais.
-Como configurar a rede, iniciar e testar: seção **App mobile** do [README principal](../README.md#app-mobile).
+Como configurar a rede, iniciar e testar: seção **App mobile** do [guia de execução](../GUIA_EXECUCAO.md#app-mobile).
 
 Crie `.env` nesta pasta (não versionado) com o IP do PC na rede:
 
