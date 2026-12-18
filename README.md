@@ -13,6 +13,14 @@ foto (JPEG/PNG)
   → Postgres → dashboard
 ```
 
+## Apresentação
+
+<a href="https://www.youtube.com/shorts/OR8x-WzHNBM">
+  <img src="https://img.youtube.com/vi/OR8x-WzHNBM/hqdefault.jpg" alt="Assistir à apresentação do projeto no YouTube" width="360">
+</a>
+
+[▶ Assistir à apresentação no YouTube](https://www.youtube.com/shorts/OR8x-WzHNBM)
+
 ## Início rápido
 
 ```bash
@@ -36,6 +44,7 @@ Passo a passo completo em [GUIA_EXECUCAO.md](GUIA_EXECUCAO.md#executar-com-docke
 | [projeto-aplicado/](projeto-aplicado/README.md) | Índice da entrega |
 | [Relatório do Projeto Aplicado.pdf](<projeto-aplicado/Relatório do Projeto Aplicado.pdf>) | Relatório final (PDF) |
 | [diagramas-arquitetura.md](projeto-aplicado/diagramas-arquitetura.md) | C4, arquitetura na AWS, alta disponibilidade, redes, recuperação de desastres e backup |
+| [Apresentação em vídeo](https://www.youtube.com/shorts/OR8x-WzHNBM) | Demonstração do app (YouTube) |
 
 ### Execução e uso
 
