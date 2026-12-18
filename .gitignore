@@ -47,6 +47,9 @@ htmlcov/
 *.onnx
 *.gguf
 
+# Vídeos (apresentação publicada no YouTube)
+*.mp4
+
 # Logs
 *.log
 logs/
